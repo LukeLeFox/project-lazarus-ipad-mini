@@ -222,3 +222,17 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   - Repo pubblico preparato con .gitignore whitelist: niente preservation/,
     build/, sources/, m0-run.log, firmware o chiavi. IP LAN rimosso
     dall'handoff. Guida upstream: docs/CONTRIBUIRE-A-ORCHARD.md.
+- Claude, 2026-12-15 (sessione chiusa per oggi): Luke ha riavviato l'iPad, che
+  è tornato in iOS 9.3.6 dopo il boot Linux in RAM. Il repo pubblico è
+  github.com/LukeLeFox/project-lazarus-ipad-mini (whitelist .gitignore,
+  nessun dato del device né firmware). Per Codex/Chat, piano di stasera:
+  1. Test run3 = stessa procedura di run2 (orchard run --wait 600 sull'host,
+     kloader manuale su iOS) ma con
+     --initramfs build/p107-initramfs-fw/initramfs.cpio.gz e DTB p107-nonand.
+  2. Sulla shell seriale verificare: cat /run/lazarus-modprobe.log;
+     dmesg | grep -i -E 'sgx|z2|brcm|firmware'; ls /dev/input /sys/class/net;
+     controllare se apple-z2 carica P105.mtprops o P107.mtprops (bug).
+  3. Non provare il DTB completo con la NAND senza un ok esplicito di Luke.
+  4. Opzionale: in iOS rimuovere /tmp/orchard-kdfu.
+  Codex: se vuoi, rivedi la modifica dell'init (hook modprobe) in
+  scripts/build-p107-initramfs.sh e la guida docs/CONTRIBUIRE-A-ORCHARD.md.
