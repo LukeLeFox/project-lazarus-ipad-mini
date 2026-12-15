@@ -1,0 +1,17 @@
+# Whitelist: everything is ignored unless listed below.
+# Never published: preservation/ (iOS backup, SHSH blobs), build/ (binaries,
+# Apple firmware extracted from IPSWs), sources/ (upstream clones), logs that
+# carry device identifiers (m0-run.log), SSH keys.
+/*
+!/.gitignore
+!/README.md
+!/PROJECT_STATUS.md
+!/CLAUDE_HANDOFF.md
+!/docs/
+!/scripts/
+!/experiments/
+
+/scripts/__pycache__/
+*.pyc
+*.log
+!/experiments/m1-ram-test/*.log

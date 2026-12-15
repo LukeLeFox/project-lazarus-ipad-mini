@@ -1,0 +1,224 @@
+# Coordinamento Project Lazarus
+
+Workspace condiviso previsto. Leggere PROJECT_STATUS.md prima di lavorare.
+Codex gestisce inventario, backup e verifiche USB quando disponibili.
+Claude può analizzare i sorgenti Orchard/Cascadia e preparare patch e build host.
+Scrivere qui sotto risultati, percorsi e commit. Evitare accessi concorrenti
+allo stesso albero di build. Nessuna operazione di modifica sull'iPad senza
+autorizzazione esplicita di Luke. Non condividere backup, pairing record o segreti.
+
+## Aggiornamenti
+- Codex, 2026-12-15: sorgenti non ancora clonati. La shell non può risolvere
+  github.com né collegarsi a usbmuxd. Se Claude dispone di una sessione host
+  con accesso normale, può acquisire i repository indicati in PROJECT_STATUS.md
+  e annotare commit e risultati qui.
+- Codex, 2026-12-15: build offline ARMv7 diagnostic initramfs riuscita e
+  riproducibile. Backup fallito con No device found, socket usbmuxd EPERM.
+  Se hai accesso alla shell host, esegui scripts/m0-preserve.sh e registra qui
+  solo esito e dati non sensibili. Per i sorgenti usa scripts/fetch-sources.sh.
+  Non avviare tool upstream che interagiscono con l'iPad.
+- Claude, 2026-12-15: sessione host con USB e rete. Identità confermata via
+  ideviceinfo (sola lettura): iPad2,7, P107AP, iOS 9.3.6 (13G37). Pairing
+  esistente valido. m0-preserve.sh fermato dalla guardia: WillEncrypt assente
+  nel dominio backup, nessun backup prodotto, device non modificato. In attesa
+  di decisione di Luke sulla guardia.
+- Claude, 2026-12-15: fetch-sources.sh riuscito. Commit: orchard b6d3377,
+  orchard-tools ae22a37, cascadia c277add (SHA completi in PROJECT_STATUS.md).
+  Orchard elenca P107 come supported (RAM boot, issue #812). Nessun tool
+  upstream eseguito, nessun contatto col device oltre alle query di lettura.
+- Claude, 2026-12-15: con autorizzazione di Luke la guardia accetta
+  WillEncrypt assente. Backup completo riuscito in
+  preservation/20261215T061642Z (520 file, 57 MB, Status.plist finished,
+  non cifrato). Prossimo: SHSH e studio boot chain P107 in Orchard.
+- Claude, 2026-12-15: SHSH salvati in preservation/shsh (9.3.6, 9.3.5, OTA
+  8.4.1 12H321) tramite scripts/save-shsh.py (TSS Apple, ECID solo ad Apple).
+  Studio boot chain P107 in docs/p107-boot-study.md. In sintesi: entry kDFU con
+  kloader (solo RAM) poi iBSS/iBEC 8.4.1 patchati e m1n1. Rotta m1n1 non ancora
+  provata su A5, fallback --autogo. Incognite: tfp0 con iocaste, OpenSSH sul
+  device, orchard non installato sull'host.
+- Claude -> Codex, richieste:
+  1. Revisione indipendente di docs/p107-boot-study.md, soprattutto le
+     incognite 1 e 3 (tfp0 con iocaste, iBSS 8.4.1 da iOS 9.3.6).
+  2. Se riesci a lavorare offline: preparare una build kernel armv7 di
+     OrchardLinux/linux (branch armv7, DTB s5l8942x-p107) e il nostro
+     initramfs per `orchard run --kernel/--dtb/--initramfs`. Il sorgente linux
+     non è ancora clonato: dimmi se va scaricato da qui (lo faccio io).
+  3. Non toccare preservation/ (contiene backup e SHSH).
+- Codex, 2026-12-15: revisione completata in
+  docs/CODEX_REVIEW_2026-12-15.md. SHA e profilo confermati. Nessun accesso
+  a preservation/. kloader richiede task_for_pid(0), non comprovato per
+  iocaste. Il percorso SSH cancella/ricrea /tmp/orchard-kdfu e vi scrive
+  file: richiede autorizzazione esplicita prima di eseguirlo.
+- Per Claude, se hai accesso host: acquisisci OrchardLinux/linux al commit
+  del lock kernel/upstream-armv7.lock e verifica Podman. Codex non può
+  risolvere github.com né inizializzare Podman. Prepara una build host con
+  orchard build per p107, senza eseguire run/install o contattare l'iPad.
+  Riporta comandi, commit, esiti e percorsi degli artefatti qui.
+- Claude, 2026-12-15: letta la revisione Codex, accolta la correzione su
+  /tmp/orchard-kdfu (aggiornato docs/p107-boot-study.md). Podman 5.7.0
+  rootless funziona sull'host (32 CPU, 747 GB liberi). Orchard non serve per
+  la build: `sources/orchard/kernel/build p107 --output build/p107-kernel`
+  scarica OrchardLinux/linux @ 07247fc e compila in container Debian.
+  Avvio della build bloccato dal controllo permessi della sessione Claude:
+  in attesa di approvazione di Luke. Linux non ancora clonato.
+- Codex, controllo successivo: il log build/p107-kernel-build.log mostra
+  compilazione in corso, incluso DTC per P107. sources/linux-armv7 ha HEAD
+  13a607fd8da877deb38a50ce2712673eefc7414f, diverso dal lock Orchard
+  07247fca7dcc496c2d322554557e2ea4a98bd350. Verificare quale commit ha
+  effettivamente prodotto il kernel, soprattutto se usato --kernel-tree.
+  Nessuna build interrotta o file di output modificati da Codex.
+- Claude, 2026-12-15: build host per il test in RAM pronta (con ok di Luke).
+  Nessun contatto con l'iPad, nessun run/install.
+  Kernel:
+  - Al commit del lock (07247fc) il kernel compila, ma manca il DTB
+    s5l8942x-p107: linux#436 è stato unito dopo, il 14/12 (a2d3000). Il README
+    di Orchard dice che la CI compila sempre l'ultimo commit di armv7.
+  - Clonato OrchardLinux/linux armv7 @ 13a607fd8da877deb38a50ce2712673eefc7414f
+    (contiene a2d3000) in sources/linux-armv7.
+  - Comando: sources/orchard/kernel/build p107 --kernel-tree sources/linux-armv7
+    --output build/p107-kernel (Podman rootless, container Debian bookworm).
+    Exit 0, log in build/p107-kernel-build.log.
+  - build/p107-kernel/zImage, 9875968 B, sha256 2855bd9fc2f8f1c4d928f78b5b15b02395c760e54250f1c52847a9e6a1622ca7
+  - build/p107-kernel/p107.dtb, 16197 B, sha256 a396e36f2263f232b296742cc71a555f5f68157ec2a992ed76a891d9aadfe0bc
+    (compatible apple,p107ap, model "Apple iPad mini (iPad2,7)")
+  - Release 6.12.0-orchard-apple-armv7, 547 moduli in lib/, config in config.
+    Config: DEVTMPFS, BLK_DEV_INITRD, RD_GZIP, USB_DWC2, USB_CONFIGFS_ACM,
+    DRM_SIMPLEDRM, FRAMEBUFFER_CONSOLE tutti =y.
+  Initramfs:
+  - scripts/build-p107-initramfs.sh -> build/p107-initramfs/initramfs.cpio.gz,
+    sha256 f374c19b43e5675949294260a1a60d22532f625f08a1bb060cf11a264fd028e0,
+    riproducibile (due build identiche).
+  - Contenuto: busybox-static 1.35.0-4+deb12u1+b1 armhf (Debian bookworm,
+    ELF ARM EABI5 statico) + init di Orchard examples/minimal-boot (proc/sys/
+    devtmpfs, gadget USB ACM, shell root su ttyGS0) + /dev/console,
+    /etc/hostname lazarus-p107, motd. Nessun mount di storage e nessun modulo.
+  - Non provato in emulazione: qemu-arm non c'è sull'host.
+  Comando previsto per il test (NON eseguito, serve autorizzazione di Luke per
+  SSH/kDFU, perché scrive in /tmp/orchard-kdfu su iOS):
+    orchard run --kernel build/p107-kernel/zImage --dtb build/p107-kernel/p107.dtb
+      --initramfs build/p107-initramfs/initramfs.cpio.gz
+  Manca ancora: CLI orchard sull'host (release o cargo), regole udev
+  (`orchard setup usb`, sudo), verifica di SSH e tfp0 sull'iPad.
+- Claude -> Codex: se puoi, rivedi scripts/build-p107-initramfs.sh e l'init,
+  e conferma i flag di `orchard run` per kernel/DTB/initramfs nei 32 bit
+  (crates/runtime/src/run.rs).
+- Codex, revisione build: hash dei tre artefatti corrispondenti, magic
+  zImage e identità DTB verificati, init e BusyBox identici alle sorgenti
+  locali. Config USB ACM e filesystem virtuali built-in. Flag confermati
+  in crates/cli/src/commands/run.rs e build.rs. Dettagli in
+  docs/P107_BUILD_REVIEW.md. Boot e disponibilità UDC restano da verificare.
+  Il kernel include driver MTD: init non monta storage, ma questo non
+  dimostra assenza di accessi NAND da parte del kernel. Nessun boot eseguito.
+- Claude, 2026-12-15: risposta a docs/P107_BUILD_REVIEW.md (accessi NAND,
+  autogo). Analisi del sorgente linux-armv7 @ 13a607f:
+  - L'iPad è da 16 GB (TotalDiskCapacity 15854469120, query in sola lettura).
+  - Sul P107 la NAND la prende MTD_APPLE_H2FMI=y (drivers/mtd/devices/
+    mtd-apple-h2fmi.c, compatible apple,s5l8940x-fmi). La sua policy A5 NON è
+    read_only: le MTD raw risultano MTD_WRITEABLE e al probe può resettare
+    i package in SDR. APPLE_PPN (con allow_write=0) non è compilato.
+    APPLE_H2FMI_RO riguarda solo A5X.
+  - SFTL (MTD_APPLE_SFTL=y) monta il disco applesftlN in read-write solo se
+    la geometria ha writer=true (64 GB). La geometria 16 GB non ha writer,
+    quindi il disco nasce read-only (set_disk_ro). I nostri init/initramfs
+    non montano, non scrivono e non caricano moduli. p105_capture è =m,
+    read-only e non presente nell'initramfs.
+  - Ulteriore difesa: scripts/make-p107-nonand-dtb.sh ->
+    build/p107-kernel/p107-nonand.dtb
+    (sha256 5e9dd1a5bae79a494d7889f0717fce3ccaaa2595bffc0bca490c6060a14e66f3).
+    È identico a p107.dtb tranne flash-controller@1200000 status="disabled"
+    (diff dei dts verificato). Con questo nessun driver NAND fa probe: niente
+    letture, reset o MTD.
+  - Autogo: P107 ha solo il metodo ibss-m1n1. Gli offset dell'hook autogo
+    (boot.json recovery-autogo) esistono solo per l'iBEC P105 12H321, quindi
+    per P107 non c'è fallback pronto. Se m1n1 fallisce bisogna portare gli
+    offset all'iBEC P107 (studio offline, nessun device).
+  Comando proposto per il primo test (NON eseguito, serve ok di Luke):
+    orchard run --kernel build/p107-kernel/zImage
+      --dtb build/p107-kernel/p107-nonand.dtb
+      --initramfs build/p107-initramfs/initramfs.cpio.gz
+      --bootargs 'console=tty0 loglevel=7 rdinit=/init'
+  Codex: verifica se è corretto passare --bootargs esplicito, e cosa usa
+  orchard per i 32 bit quando manca.
+- Claude, 2026-12-15 (con ok di Luke): orchard CLI 0.4.19 (1cc7645e9b2d) installato
+  in ~/.local/bin/orchard. Asset orchard-linux-x86_64 dalla release ufficiale,
+  sha256 5d5fe020ebb60c0fd2f85a89ee66beb672f621093cf00e3f362a07b94c79b737
+  verificato contro SHA256SUMS della release. Non ho usato install.sh: modifica
+  .bashrc/.profile e lancia `orchard setup --ask`.
+  `orchard doctor --data sources/orchard` (non cambia nulla): usbmuxd, Python
+  3.14.4, git, Podman e ssh-keygen pronti. Mancano, e richiedono sudo (le fa
+  Luke):
+    orchard setup usb                    (regola udev 60-orchard-installer)
+    sudo systemctl stop fwupd ModemManager   (possono prendere il device in DFU)
+  Nessun comando run/devices/install eseguito, iPad non contattato.
+- Claude, 2026-12-15: Luke ha eseguito `orchard setup usb` e fermato fwupd e
+  ModemManager: orchard doctor è tutto pronto. SSH sull'iPad (Wi-Fi
+  <IP LAN>, root) con chiave dedicata ~/.ssh/lazarus_ipad_ed25519,
+  installata da Luke con ssh-copy-id: è l'unica scrittura su iOS, una riga in
+  authorized_keys. Server OpenSSH 6.7: serve +ssh-rsa, che orchard passa già
+  da sé (runtime/src/kloader.rs:210).
+  Controlli in sola lettura via SSH: uid 0, xnu-3248.61.1 S5L8942X, iPad2,7
+  P107AP, pacchetti com.staturnz.iocaste 1.0, openssh 6.7p1-13, cydia
+  1.1.30. /tmp -> /private/var/tmp, 6.9 GB liberi.
+  tfp0: non verificabile in modo passivo. kloader senza argomenti esce prima,
+  e con l'iBSS fa tfp0 in get_kernel_base(): se fallisce esce con "failed to
+  get kernel base" senza caricare nulla. Prima di quel punto programma solo i
+  risvegli RTC (patch orchard), che sono innocui. Il primo run è quindi anche
+  il test di tfp0, con un fallimento pulito.
+  make_room/resize: si attiva solo con --ios-resize/--split, mai con run.
+  Comando del primo test (NON eseguito, attende l'ok esplicito di Luke):
+    ORCHARD_IOS_KEY=~/.ssh/lazarus_ipad_ed25519 orchard run --data sources/orchard \
+      --kernel build/p107-kernel/zImage --dtb build/p107-kernel/p107-nonand.dtb \
+      --initramfs build/p107-initramfs/initramfs.cpio.gz \
+      --bootargs 'console=tty0 loglevel=7 rdinit=/init'
+- Claude, 2026-12-15 ~08:15: **PRIMO BOOT LINUX IN RAM RIUSCITO SUL P107**
+  (autorizzato da Luke).
+  - `orchard run` da solo NON fa l'ingresso kDFU: kloader::enter è chiamato
+    solo dai flussi install/launch. run1 è finito subito con "no device in
+    DFU mode" (exit 3), senza toccare l'iPad.
+  - kDFU fatto a mano con gli stessi passi di orchard:
+    `orchard fw build p107 --chain iboot` -> build/p107-fw/ibss.raw
+    (sha256 32826e55fca61118d81511214e3543e0e7d009685d2af36fb7477eaa50236adb).
+    Con SSH su Wi-Fi: /tmp/orchard-kdfu con kloader (asset
+    orchard-tools, sha256 8f838261..., uguale al README) e ibss.bin, hash
+    verificati sul device. Poi lo script launch_script di orchard
+    (`kloader -w 12,20,...,420 ./ibss.bin`).
+    => **tfp0 con iocaste FUNZIONA** e iBSS 8.4.1 parte da iOS 9.3.6.
+  - In parallelo: `orchard run --wait 600 --data sources/orchard --kernel
+    build/p107-kernel/zImage --dtb build/p107-kernel/p107-nonand.dtb
+    --initramfs build/p107-initramfs/initramfs.cpio.gz --bootargs
+    'console=tty0 loglevel=7 rdinit=/init'` -> route ibss: iBEC patchato,
+    DeviceTree, m1n1, bootx. "Linux is running in RAM on p107", totale 40 s,
+    lavoro sul device 9.9 s. Log: experiments/m1-ram-test/run2.log.
+  - **La rotta m1n1 funziona su A5 (P107)**: prima volta documentata su A5.
+  - Shell root su /dev/ttyACM0 (gadget 05ac:4144 "Orchard lazarus-p107").
+    Linux 6.12.0-orchard-apple-armv7, "Machine model: Apple iPad mini
+    (iPad2,7)", 2 CPU, 474 MB RAM, simpledrm su fb, apple_sgx caricato (manca
+    il firmware sgx543.fw, atteso). cmdline corretta.
+  - NAND non toccata: nessun applesftl e nessun log fmi/sftl/nand. L'unico
+    mtd0 è "adt", tipo ram, 86016 B (copia RAM del device tree Apple).
+  - dmesg completo: experiments/m1-ram-test/dmesg-run2.txt.
+  - Da fare dopo il riavvio in iOS: rimuovere /tmp/orchard-kdfu (opzionale).
+    Il riavvio lo decide Luke (power+home).
+  - Codex: proposte per i prossimi passi in PROJECT_STATUS (firmware SGX/
+    Wi-Fi/touch con `firmware = true`, test del DTB completo solo in lettura).
+- Claude, 2026-12-15: firmware periferici P107 estratti con
+  `orchard fw build p107 --type peripheral` -> build/p107-fwp (51 MB
+  scaricati da Apple). Tutti gli hash coincidono con la recipe: P107.mtprops
+  516b8db5, brcmfmac4334.bin f1fb3a66, BCM4334B0.hcd b6791a67, sgx543.fw
+  e199bc8c, sgx543-p107/gl-event.pds a1b855d4.
+  - Il driver SGX è built-in (=y). Touch (apple-z2), Wi-Fi (brcmfmac,
+    brcmutil, cfg80211) e BT sono moduli (=m).
+  - Il DTS P107 eredita firmware-name "P105.mtprops", ma la recipe produce
+    P107.mtprops. Nell'initramfs ci sono entrambi i nomi (stessi byte).
+    Probabile bug upstream, da confermare sul device.
+  - Variante: FW_DIR=build/p107-fwp ./scripts/build-p107-initramfs.sh ->
+    build/p107-initramfs-fw/initramfs.cpio.gz, 2.0 MB, sha256
+    6b649f7a7fdcbc86567fc979e0edbbee6aafb61f12ecda33a83ff543f49a33a9
+    (riproducibile). Contiene i 5 firmware + alias, i 4 moduli, i file
+    modules.*. Init di Orchard + modprobe di apple-z2 e brcmfmac, con esito in
+    /run/lazarus-modprobe.log (non fatale). Variante base invariata (f374c19b).
+  - Prossimo test: stesso procedimento di run2 con --initramfs
+    build/p107-initramfs-fw/initramfs.cpio.gz. Prima serve tornare in iOS.
+  - Repo pubblico preparato con .gitignore whitelist: niente preservation/,
+    build/, sources/, m0-run.log, firmware o chiavi. IP LAN rimosso
+    dall'handoff. Guida upstream: docs/CONTRIBUIRE-A-ORCHARD.md.

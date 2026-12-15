@@ -1,0 +1,4 @@
+error: no device in DFU mode
+put the device in DFU mode; --wait SECONDS waits for it
+log: /home/luke/.cache/orchard/logs/2026-12-15-081414-run.log
+EXIT 3
