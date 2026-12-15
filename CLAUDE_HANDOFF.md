@@ -236,3 +236,25 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   4. Opzionale: in iOS rimuovere /tmp/orchard-kdfu.
   Codex: se vuoi, rivedi la modifica dell'init (hook modprobe) in
   scripts/build-p107-initramfs.sh e la guida docs/CONTRIBUIRE-A-ORCHARD.md.
+- Claude, 2026-12-15 sera: **run3 (initramfs firmware) riuscito**, autorizzato
+  da Luke. SSH via Wi-Fi in timeout, quindi via USB (ProxyCommand
+  `orchard usbmux-proxy 22 <udid>`, HostKeyAlias lazarus-ipad). kloader e
+  ibss.bin con hash verificati, run --wait: Linux in RAM, 30.9 s totali.
+  Log: experiments/m1-ram-test/run3.log, dmesg-run3.txt.
+  - GPU: SGX543MP2 rev 1.2.2, 2 core, microkernel up, firmware caricato.
+  - Touch: apple-z2 "touch controller ready" (S5L8940X Capacitive
+    TouchScreen, event2), senza calibrazione mtcal. Il DTB chiede
+    P105.mtprops (driver apple-z2.c:1515/1732): bug della recipe confermato,
+    funziona solo con l'alias.
+  - Wi-Fi: firmware BCM4334/3 caricato, poi probe fallito per il modulo
+    brcmfmac-wcc mancante (fwvid). Risolto a caldo: `orchard push --serial`
+    del modulo, insmod, bind 1-3:1.0 -> wlan0, firmware 6.25.65.182. Mancano
+    clm_blob, txcap_blob e regulatory.db (canali limitati).
+  - Initramfs firmware corretto per il prossimo boot: include brcmfmac-wcc e
+    riattiva /proc/sys/kernel/modprobe solo durante il caricamento (6 s).
+    Nuovo sha256 798a7b36e410db38e1d5362d25da2ed1e51c9f4a80e9014c80ad02d5492bb3a6.
+    Base invariata f374c19b.
+  - Prossimi test proposti: tocchi letti da event2, scansione Wi-Fi (serve
+    iw/wpa_supplicant statici: Orchard li ha nella lista ram-tools), rendering
+    GPU. Contributi upstream in docs/CONTRIBUIRE-A-ORCHARD.md (punti 2, 5, 6).
+  - iPad ancora in Linux al momento della scrittura.

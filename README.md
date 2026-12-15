@@ -23,10 +23,12 @@ NAND**. Il lavoro si appoggia interamente su [Orchard](https://github.com/Orchar
 | Shell root su USB serial (gadget ACM, `/dev/ttyACM0`) | ✅ |
 | Console su framebuffer (simpledrm) | ✅ |
 | NAND | non toccata: controller disattivato nel DTB di test |
-| Firmware Wi-Fi / touch / GPU | initramfs pronto (`FW_DIR=build/p107-fwp ./scripts/build-p107-initramfs.sh`), da provare sul device |
+| GPU SGX543MP2 (firmware `sgx543.fw`) | ✅ microkernel avviato, 2 core (run3) |
+| Touch `apple-z2` (`P105.mtprops`) | ✅ "touch controller ready", input event2 (run3) |
+| Wi-Fi BCM4334 (`brcmfmac`) | ✅ `wlan0` dopo il caricamento di `brcmfmac-wcc` (run3, a caldo; initramfs corretto) |
 
-Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/) (`run2.log` = run
-riuscito, `dmesg-run2.txt` = kernel log completo).
+Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/) (`run2.log`/`dmesg-run2.txt` = primo boot, `run3.log`/`dmesg-run3.txt` =
+boot con firmware).
 
 ## Come riprodurre (riassunto)
 

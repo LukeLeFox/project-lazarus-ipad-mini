@@ -39,12 +39,19 @@ entries.append(("dev/console", 0o020600, b"", 5, 1))
 entries.append(("bin/busybox", 0o100755, open(f"{out}/deb/busybox", "rb").read(), 0, 0))
 init = open(init_src, "rb").read()
 MODULES = ["apple-z2", "brcmfmac"]  # touch, Wi-Fi; deps come from modules.dep
+# Included but loaded by the kernel itself: brcmfmac asks for its vendor
+# module (brcmf_fwvid_request_module) while probing the BCM4334.
+EXTRA_MODULES = ["brcmfmac-wcc"]
 if fw_dir:
     # Load only the listed modules (and their deps); a failure is logged, never fatal.
     hook = (b"# Project Lazarus: firmware variant, load touch and Wi-Fi modules.\n"
+            b"# The kernel may request vendor modules (brcmfmac-wcc) meanwhile.\n"
+            b"echo /bin/modprobe > /proc/sys/kernel/modprobe\n"
             b"for m in " + " ".join(MODULES).encode() + b"; do\n"
             b"    modprobe \"$m\" >>/run/lazarus-modprobe.log 2>&1 || echo \"modprobe $m failed\" >>/run/lazarus-modprobe.log\n"
-            b"done\n")
+            b"done\n"
+            b"sleep 6\n"
+            b"echo /bin/false > /proc/sys/kernel/modprobe\n")
     anchor = b"name=$(cat /etc/hostname)\n"
     if init.count(anchor) != 1:
         raise SystemExit("init: punto di inserimento non trovato")
@@ -64,7 +71,7 @@ if fw_dir:
             want.add(path)
             for d in dep.get(path, []):
                 add(d)
-    for m in MODULES:
+    for m in MODULES + EXTRA_MODULES:
         hits = [k for k in dep if os.path.basename(k).split(".ko")[0] in (m, m.replace("-", "_"))]
         if len(hits) != 1:
             raise SystemExit(f"modulo {m}: {hits}")

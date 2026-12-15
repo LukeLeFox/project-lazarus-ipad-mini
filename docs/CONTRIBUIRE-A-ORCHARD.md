@@ -42,8 +42,10 @@ dice ancora che "nessuna scheda A5 ha eseguito la rotta m1n1". Il nostro
 
 `s5l8942x-p107.dts` include il DTS del P105 ed eredita
 `firmware-name = "P105.mtprops"`, ma la recipe `devices/p107/firmware.json`
-produce `lib/firmware/P107.mtprops`. Prima va **verificato sul device** con
-l'initramfs firmware (log `apple-z2` nel dmesg). Se confermato, la correzione
+produce `lib/firmware/P107.mtprops`. **Confermato in run3**: il driver legge
+`firmware-name` dal DT (`apple-z2.c:1732`, `request_firmware` a riga 1515), il
+DTB P107 contiene `"P105.mtprops"`, e il touch è partito solo grazie a un
+alias con lo stesso contenuto nel nostro initramfs. La correzione
 va nel kernel: nel DTS del P107 si sovrascrive `firmware-name` con
 `"P107.mtprops"` (PR su OrchardLinux/linux, branch `armv7`). In alternativa si
 cambia la destinazione nella recipe (PR su orchard). Si sceglie con i
@@ -85,3 +87,21 @@ gh pr create --repo OrchardLinux/orchard
 ```
 I maintainer spesso rielaborano la PR sul tuo branch; leggi il commento di
 merge, che dice cosa è entrato e cosa resta aperto.
+
+### 5. Wi-Fi: `brcmfmac` richiede il modulo vendor `brcmfmac-wcc`
+
+Sul P107 (BCM4334/3 via HSIC) `brcmfmac` chiama
+`brcmf_fwvid_request_module(wcc)`. Un initramfs che spegne il caricamento
+automatico dei moduli (come `examples/minimal-boot`, che scrive `/bin/false` in
+`/proc/sys/kernel/modprobe`) deve includere e caricare `brcmfmac-wcc.ko`,
+altrimenti il probe fallisce con l'errore 256. Utile come nota nella doc del
+P105/P107 o in `boot/initramfs` di Orchard.
+
+### 6. Report feature P107 (run3)
+
+Visti funzionare sul device, in RAM: display (simpledrm), GPU desktop di base
+(SGX microkernel up, senza test di rendering), touch (controller ready e
+evento di input, senza test di tocco), Wi-Fi (`wlan0` presente, firmware
+6.25.65.182, senza scansione né associazione), USB serial. Per segnare
+`working` in `device.toml` serve la prova d'uso: tocchi letti da
+`/dev/input/event2`, scansione Wi-Fi con `iw`, rendering GPU.
