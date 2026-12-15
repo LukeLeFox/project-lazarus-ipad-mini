@@ -138,3 +138,11 @@ Prossimi passi possibili, ognuno con ok di Luke:
 2. Prova con p107.dtb completo: NAND in sola lettura, disco 16 GB read-only.
 3. Segnalazione upstream (issue Orchard): kDFU via kloader da iOS 9.3.6 +
    iocaste e rotta m1n1 funzionanti su A5.
+
+## Run3 + immagine full (2026-12-15 sera)
+
+Run3: GPU SGX, touch apple-z2 e Wi-Fi (wlan0) funzionanti in RAM.
+Pronta l'immagine **full** (`scripts/build-p107-initramfs-full.sh`,
+sha256 26acd0d2…): Bluetooth, regulatory.db, iw/wpa_supplicant, Dropbear
+su rete USB (solo chiave), `lazarus-test` per il test completo. Run4 con
+questa immagine: stasera, con ok di Luke. Solo RAM, NAND disattivata.

@@ -258,3 +258,31 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
     iw/wpa_supplicant statici: Orchard li ha nella lista ram-tools), rendering
     GPU. Contributi upstream in docs/CONTRIBUIRE-A-ORCHARD.md (punti 2, 5, 6).
   - iPad ancora in Linux al momento della scrittura.
+- Claude, 2026-12-15 sera (dopo run3): **immagine "full" pronta per il test
+  completo di stasera** (richiesta di Luke: "tutto quello che manca per un boot
+  vero"). Resta un boot in RAM: nessuna scrittura su NAND, DTB senza NAND.
+  - Strumenti statici ARMv7 costruiti con la ricetta Orchard
+    `boot/initramfs/recovery/build-tools --arch arm` (sorgenti con hash in
+    upstream.lock, musl statico in container) -> build/ram-tools-arm/bin;
+    nell'immagine vanno copie strippate di dropbear, dropbearkey, iw,
+    wpa_supplicant, wpa_cli (hash in build/p107-initramfs-full/SHA256SUMS).
+  - Nuovo `scripts/build-p107-initramfs-full.sh` + `scripts/initramfs/`
+    (init, lazarus-test, lazarus-wifi, udhcpc.script). Aggiunge a fw:
+    Bluetooth (hci_uart+btbcm+bluetooth), regulatory.db firmato da Debian
+    wireless-regdb, gadget USB ACM+NCM (iPad 10.77.0.2, host 10.77.0.1/24),
+    Dropbear compilato senza password auth con la sola chiave pubblica
+    ~/.ssh/lazarus_ipad_ed25519.pub (host key generata in RAM).
+    sha256 26acd0d2cd3826aa09755d45cb45cb99c6c02870aeca87cd64cbc39b79118b4a,
+    riproducibile (due build identiche), 94 voci, ~3,2 MB.
+  - `lazarus-test` (report in /run/lazarus/report.txt): sistema, assenza NAND,
+    fb0+SGX (schermo bianco/rumore), backlight (25% per 1 s), batteria,
+    accelerometro, termico, input (5 s di tocchi, 8 s di tasti), Wi-Fi
+    (scan con iw, reg), Bluetooth, audio, USB, warning kernel.
+    `lazarus-wifi SSID`: passphrase digitata, solo in /run.
+  - Applet BusyBox necessarie verificate sulla BusyBox in esecuzione
+    sull'iPad (ancora in Linux da run3).
+  - README ora bilingue EN/IT; pagina sul sito lukelefox.github.io.
+  - Run4 (stasera, con ok di Luke): stesso flusso di run3 ma
+    `--initramfs build/p107-initramfs-full/initramfs.cpio.gz`. Note: il gadget
+    ora ha anche NCM, quindi sull'host comparirà un'interfaccia di rete in
+    più; assegnarle 10.77.0.1/24 (NetworkManager potrebbe tentare DHCP).

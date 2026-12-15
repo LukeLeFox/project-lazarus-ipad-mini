@@ -1,0 +1,74 @@
+#!/bin/busybox sh
+# Project Lazarus "full" RAM init for the iPad mini 1 (P107).
+# Derived from OrchardLinux examples/minimal-boot/init: same pseudo-filesystems
+# and USB serial shell, plus USB networking (NCM) with Dropbear (key only),
+# touch/Wi-Fi/Bluetooth modules and /usr/bin/lazarus-test.
+# RAM only: no storage is mounted, nothing is written to the NAND.
+set -eu
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin
+/bin/busybox --install -s /bin
+mount -t proc -o nosuid,nodev,noexec proc /proc
+mount -t sysfs -o nosuid,nodev,noexec sysfs /sys
+mount -t devtmpfs -o nosuid devtmpfs /dev
+mount -t tmpfs -o nosuid,nodev tmpfs /run
+mkdir -p /dev/pts /run/lazarus /var/run /tmp
+mount -t devpts devpts /dev/pts
+exec </dev/console >/dev/console 2>&1
+log=/run/lazarus/boot.log
+say() { echo "lazarus: $*" | tee -a "$log"; }
+
+# Modules: the kernel may ask for vendor modules (brcmfmac-wcc) while they
+# probe, so its modprobe path is open only during this window.
+echo /bin/modprobe > /proc/sys/kernel/modprobe
+for m in $(cat /etc/lazarus/modules); do
+    if modprobe "$m" >>"$log" 2>&1; then say "module $m loaded"; else say "module $m FAILED"; fi
+done
+sleep 6
+echo /bin/false > /proc/sys/kernel/modprobe
+
+# USB gadget: ACM serial shell + NCM network.
+mount -t configfs -o nosuid,nodev,noexec configfs /sys/kernel/config
+name=$(cat /etc/hostname)
+hostname "$name"
+g=/sys/kernel/config/usb_gadget/$name
+mkdir "$g"
+echo 0x05ac > "$g/idVendor"
+echo 0x4144 > "$g/idProduct"
+mkdir -p "$g/strings/0x409" "$g/configs/c.1/strings/0x409"
+echo "Orchard $name" > "$g/strings/0x409/product"
+cat /proc/sys/kernel/random/boot_id > "$g/strings/0x409/serialnumber"
+echo 'Lazarus serial + network' > "$g/configs/c.1/strings/0x409/configuration"
+echo 100 > "$g/configs/c.1/MaxPower"
+mkdir "$g/functions/acm.usb0"
+ln -s "$g/functions/acm.usb0" "$g/configs/c.1/acm.usb0"
+if mkdir "$g/functions/ncm.usb0" 2>/dev/null; then
+    # Fixed, locally administered addresses: the same on every boot.
+    echo 02:4c:5a:00:00:02 > "$g/functions/ncm.usb0/dev_addr"
+    echo 02:4c:5a:00:00:01 > "$g/functions/ncm.usb0/host_addr"
+    ln -s "$g/functions/ncm.usb0" "$g/configs/c.1/ncm.usb0"
+fi
+set -- /sys/class/udc/*
+[ "$#" -eq 1 ] && [ -e "$1" ]
+printf '%s\n' "${1##*/}" > "$g/UDC"
+
+# Network over USB: iPad 10.77.0.2, computer 10.77.0.1.
+ip link set lo up
+for i in 1 2 3 4 5; do [ -e /sys/class/net/usb0 ] && break; sleep 1; done
+if [ -e /sys/class/net/usb0 ]; then
+    ip addr add 10.77.0.2/24 dev usb0 && ip link set usb0 up && say "usb0 10.77.0.2/24"
+fi
+
+# Dropbear: key only (built without password auth), host keys made in RAM.
+if [ -x /usr/sbin/dropbear ] && [ -s /root/.ssh/authorized_keys ]; then
+    mkdir -p /etc/dropbear
+    dropbearkey -t ed25519 -f /etc/dropbear/dropbear_ed25519_host_key >/dev/null 2>&1
+    dropbear -r /etc/dropbear/dropbear_ed25519_host_key -s -p 22 && say "dropbear on :22 (key only)"
+fi
+
+say "RAM-only. USB serial root shell is unauthenticated; trusted host only."
+say "Run: lazarus-test  (report in /run/lazarus/report.txt)"
+[ ! -f /etc/motd ] || cat /etc/motd
+while :; do
+    setsid sh -i </dev/ttyGS0 >/dev/ttyGS0 2>&1 || true
+    sleep 1
+done

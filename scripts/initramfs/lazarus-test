@@ -1,0 +1,114 @@
+#!/bin/sh
+# Project Lazarus: one report of what works on the P107 running in RAM.
+# Read-only towards storage. Touch and buttons wait for you; Wi-Fi scans but
+# never joins a network unless you run lazarus-wifi yourself.
+#   lazarus-test            full report (asks for touches and a button press)
+#   lazarus-test --quick    no interactive steps
+out=/run/lazarus/report.txt
+quick=; [ "${1:-}" = --quick ] && quick=1
+main() {
+sec() { printf '\n== %s ==\n' "$1"; }
+ok() { printf '  [OK]   %s\n' "$*"; }
+ko() { printf '  [FAIL] %s\n' "$*"; }
+na() { printf '  [--]   %s\n' "$*"; }
+val() { [ -r "$1" ] && cat "$1" 2>/dev/null; }
+
+sec "System"
+uname -a
+grep -m1 -i 'model' /proc/device-tree/model 2>/dev/null; echo
+grep -c ^processor /proc/cpuinfo | sed 's/^/  CPUs: /'
+free | sed -n 2p | awk '{printf "  RAM: %d MB total, %d MB free\n", $2/1024, $4/1024}'
+cat /proc/cmdline
+grep -E 'FAILED|loaded' /run/lazarus/boot.log 2>/dev/null
+
+sec "Storage (must be absent: NAND disabled in this DTB)"
+if ls /sys/block | grep -q applesftl; then ko "applesftl disk present"; else ok "no NAND disk"; fi
+cat /proc/mtd
+
+sec "Display / GPU"
+[ -e /dev/fb0 ] && ok "fb0 $(val /sys/class/graphics/fb0/virtual_size) bpp $(val /sys/class/graphics/fb0/bits_per_pixel)" || ko "no fb0"
+dmesg | grep -q 'microkernel is up' && ok "SGX microkernel up" || ko "SGX microkernel not up"
+if [ -e /dev/fb0 ] && [ -z "$quick" ]; then
+    # White screen for 2 s, then noise for 2 s, then cleared.
+    tr '\000' '\377' < /dev/zero | dd of=/dev/fb0 bs=4096 2>/dev/null; sleep 2
+    dd if=/dev/urandom of=/dev/fb0 bs=4096 2>/dev/null; sleep 2
+    dd if=/dev/zero of=/dev/fb0 bs=4096 2>/dev/null
+    ok "fb0 written: white, then noise (check the screen)"
+fi
+
+sec "Backlight"
+for b in /sys/class/backlight/*; do
+    [ -e "$b" ] || { na "no backlight device"; break; }
+    cur=$(val "$b/brightness"); max=$(val "$b/max_brightness")
+    ok "$(basename "$b"): $cur / $max"
+    if [ -z "$quick" ] && [ -n "$max" ]; then
+        echo $((max / 4)) > "$b/brightness"; sleep 1; echo "$cur" > "$b/brightness"
+        ok "dimmed to 25% for 1 s and restored"
+    fi
+done
+
+sec "Battery / charger"
+for p in /sys/class/power_supply/*; do
+    [ -e "$p" ] || { na "no power_supply"; break; }
+    printf '  %s:' "$(basename "$p")"
+    for k in type status capacity voltage_now current_now temp online; do
+        v=$(val "$p/$k") && [ -n "$v" ] && printf ' %s=%s' "$k" "$v"
+    done; echo
+done
+
+sec "Accelerometer"
+for d in /sys/bus/iio/devices/iio:device*; do
+    [ -e "$d" ] || { na "no IIO device"; break; }
+    ok "$(val "$d/name"): x=$(val "$d/in_accel_x_raw") y=$(val "$d/in_accel_y_raw") z=$(val "$d/in_accel_z_raw")"
+done
+
+sec "Thermal"
+for t in /sys/class/thermal/thermal_zone*; do
+    [ -e "$t" ] && ok "$(val "$t/type"): $(( $(val "$t/temp") / 1000 )) C"
+done
+
+sec "Input"
+grep -E '^N: Name' /proc/bus/input/devices | sed 's/^N: /  /'
+if [ -z "$quick" ]; then
+    ev=$(grep -l -i touch /sys/class/input/event*/device/name 2>/dev/null | head -1 | cut -d/ -f5)
+    if [ -n "$ev" ]; then
+        echo "  >> Touch the screen for 5 seconds..."
+        n=$(timeout 5 cat /dev/input/$ev 2>/dev/null | wc -c)
+        [ "$n" -gt 0 ] && ok "touch: $((n / 16)) events on $ev" || ko "touch: no events on $ev"
+    fi
+    echo "  >> Press volume up/down or home within 8 seconds..."
+    n=$(timeout 8 cat /dev/input/event0 /dev/input/event1 2>/dev/null | wc -c)
+    [ "$n" -gt 0 ] && ok "buttons: $((n / 16)) events" || ko "buttons: no events"
+fi
+
+sec "Wi-Fi"
+if [ -e /sys/class/net/wlan0 ]; then
+    ok "wlan0 $(val /sys/class/net/wlan0/address | sed 's/..:..:..$/xx:xx:xx/')"
+    dmesg | grep -m1 'Firmware: BCM' | sed 's/^/  /'
+    ip link set wlan0 up 2>/dev/null
+    if command -v iw >/dev/null; then
+        sleep 2
+        nets=$(iw dev wlan0 scan 2>/dev/null | grep -c '^BSS')
+        [ "$nets" -gt 0 ] && ok "scan: $nets networks" || ko "scan: no networks"
+        iw reg get 2>/dev/null | sed -n 1,3p | sed 's/^/  /'
+    else na "iw not present"; fi
+else ko "no wlan0"; fi
+
+sec "Bluetooth"
+if ls /sys/class/bluetooth/hci* >/dev/null 2>&1; then
+    ok "$(ls /sys/class/bluetooth | tr '\n' ' ')"
+else ko "no hci device"; dmesg | grep -i -E 'bluetooth|hci_uart|bcm43' | tail -3 | sed 's/^/  /'; fi
+
+sec "Audio"
+[ -e /proc/asound/cards ] && sed 's/^/  /' /proc/asound/cards || na "no sound cards"
+
+sec "USB"
+ok "gadget on $(ls /sys/class/udc)"; ip addr show usb0 2>/dev/null | sed 's/^/  /'
+ls /sys/bus/usb/devices | grep -v ':' | tr '\n' ' ' | sed 's/^/  host side: /'; echo
+
+sec "Kernel warnings and errors"
+dmesg | grep -i -E 'error|fail|warn' | grep -v -i 'regulatory' | tail -20 | sed 's/^/  /'
+
+printf '\nReport saved in %s (orchard pull --serial %s report.txt)\n' "$out" "$out"
+}
+main "$@" 2>&1 | tee "$out"

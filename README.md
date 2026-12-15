@@ -1,91 +1,204 @@
-# Project Lazarus – Linux su iPad mini 1 (P107, A1455)
+# Project Lazarus – Linux on the iPad mini 1 (P107, A1455)
 
-Diario di lavoro, script e log per avviare Linux **in RAM** su un iPad mini di
-prima generazione, variante Wi-Fi + Cellular (iPad2,7 / P107AP / A5
-S5L8942X), con iOS 9.3.6 e jailbreak iocaste, **senza modificare iOS né la
-NAND**. Il lavoro si appoggia interamente su [Orchard](https://github.com/OrchardLinux/orchard)
-(kernel, m1n1, recipe firmware, CLI `orchard`) e su Project Cascadia.
+**[English](#english) · [Italiano](#italiano)** · Web: <https://lukelefox.github.io/project-lazarus-ipad-mini/>
 
-> Stato al 2026-12-15: **Linux 6.12 avviato in RAM sul P107**, con shell di
-> root via USB serial, entrando da kDFU (kloader da iOS 9.3.6 + iocaste) e poi
-> iBSS/iBEC 8.4.1 patchati → m1n1 → Linux. Per quanto risulta dalla
-> documentazione Orchard, è la prima volta che la rotta m1n1 gira su una
-> scheda A5.
+---
 
-## Risultati
+## English
 
-| Cosa | Esito |
+Work log, scripts and hardware logs for booting Linux **in RAM** on a
+first-generation iPad mini, Wi-Fi + Cellular (iPad2,7 / P107AP / Apple A5
+S5L8942X, 16 GB), running iOS 9.3.6 with the iocaste jailbreak, **without
+changing iOS or the NAND**. Everything builds on
+[OrchardLinux](https://github.com/OrchardLinux/orchard) (kernel, m1n1,
+firmware recipes, the `orchard` CLI) and Project Cascadia.
+
+> Status 2026-12-15: **Linux 6.12 runs in RAM on the P107.** Entry through
+> kDFU (kloader on iOS 9.3.6 + iocaste), then patched iBSS/iBEC 8.4.1 →
+> m1n1 → Linux. As far as Orchard's documentation says, this is the first
+> time the m1n1 route has run on an A5 board.
+
+### Results
+
+| What | Result |
 |---|---|
-| Identità device | iPad2,7, P107AP, iOS 9.3.6 (13G37), 16 GB |
-| Ingresso kDFU con kloader da iOS 9.3.6 + iocaste (tfp0) | ✅ funziona |
-| iBSS/iBEC 8.4.1 (12H321) patchati, avviati da kDFU | ✅ |
-| m1n1 32 bit + bootx → Linux 6.12.0-orchard-apple-armv7 | ✅ in ~4 s dopo bootx |
-| Shell root su USB serial (gadget ACM, `/dev/ttyACM0`) | ✅ |
-| Console su framebuffer (simpledrm) | ✅ |
-| NAND | non toccata: controller disattivato nel DTB di test |
-| GPU SGX543MP2 (firmware `sgx543.fw`) | ✅ microkernel avviato, 2 core (run3) |
-| Touch `apple-z2` (`P105.mtprops`) | ✅ "touch controller ready", input event2 (run3) |
-| Wi-Fi BCM4334 (`brcmfmac`) | ✅ `wlan0` dopo il caricamento di `brcmfmac-wcc` (run3, a caldo; initramfs corretto) |
+| Device identity | iPad2,7, P107AP, iOS 9.3.6 (13G37), 16 GB |
+| kDFU with kloader from iOS 9.3.6 + iocaste (tfp0) | ✅ |
+| Patched iBSS/iBEC 8.4.1 (12H321) from kDFU | ✅ |
+| 32-bit m1n1 + bootx → Linux 6.12.0-orchard-apple-armv7 | ✅ ~4 s after bootx |
+| Root shell over USB serial (ACM gadget) | ✅ |
+| Framebuffer console (simpledrm) | ✅ |
+| GPU SGX543MP2 (`sgx543.fw`) | ✅ microkernel up, 2 cores (run3) |
+| Touch `apple-z2` (`P105.mtprops`) | ✅ controller ready, input event (run3) |
+| Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
+| Bluetooth, battery, backlight, accelerometer, buttons, Wi-Fi scan/join, SSH over USB | 🧪 "full" image ready, test pending |
+| NAND | untouched: flash controller disabled in the test DTB |
 
-Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/) (`run2.log`/`dmesg-run2.txt` = primo boot, `run3.log`/`dmesg-run3.txt` =
-boot con firmware).
+Logs: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
+(`run2` = first boot, `run3` = boot with firmware).
 
-## Come riprodurre (riassunto)
+### RAM images
 
-Serve un host Linux con Podman, usbmuxd, il CLI `orchard` e accesso SSH come
-root all'iOS jailbroken. Dettagli e motivazioni in
-[`docs/p107-boot-study.md`](docs/p107-boot-study.md) e nel diario
-[`CLAUDE_HANDOFF.md`](CLAUDE_HANDOFF.md).
+| Image | Script | Contents |
+|---|---|---|
+| base | `scripts/build-p107-initramfs.sh` | BusyBox + Orchard minimal-boot init (USB serial shell) |
+| fw | `FW_DIR=build/p107-fwp scripts/build-p107-initramfs.sh` | base + firmware + touch/Wi-Fi modules |
+| **full** | `scripts/build-p107-initramfs-full.sh` | fw + Bluetooth, signed `regulatory.db`, `iw`, `wpa_supplicant`, Dropbear over USB network (key only), `lazarus-test`, `lazarus-wifi` |
+
+The **full** image (reproducible, ~3.2 MB) gives:
+- serial shell: `screen /dev/ttyACM0 115200`
+- USB network (NCM): iPad `10.77.0.2`, computer `10.77.0.1/24` on the new
+  USB interface, then `ssh -i ~/.ssh/lazarus_ipad_ed25519 root@10.77.0.2`
+  (only the public key given at build time is accepted; no passwords)
+- `lazarus-test`: one report of every peripheral (asks for touches and
+  buttons); `lazarus-test --quick` skips the interactive steps
+- `lazarus-wifi SSID`: joins a network; the passphrase is typed and kept in RAM only
+
+### How to reproduce
+
+You need a Linux host with Podman, usbmuxd, the `orchard` CLI and root SSH
+to the jailbroken iOS. Details: [`docs/p107-boot-study.md`](docs/p107-boot-study.md)
+and the journal [`CLAUDE_HANDOFF.md`](CLAUDE_HANDOFF.md) (Italian).
 
 ```bash
 ./scripts/fetch-sources.sh                       # Orchard, tools, Cascadia
 git clone --branch armv7 https://github.com/OrchardLinux/linux sources/linux-armv7
-# kernel + DTB (il lock di Orchard 07247fc non ha ancora il DTB P107: serve armv7 >= a2d3000)
+# Orchard's kernel lock 07247fc lacks the P107 DTB: armv7 >= a2d3000 is needed
 sources/orchard/kernel/build p107 --kernel-tree sources/linux-armv7 --output build/p107-kernel
-./scripts/make-p107-nonand-dtb.sh                # DTB di test con la NAND disattivata
-./scripts/build-p107-initramfs.sh                # BusyBox armhf + init minimal-boot
-orchard fw build p107 --chain iboot --data sources/orchard --out build/p107-fw   # ibss.raw
+./scripts/make-p107-nonand-dtb.sh                # test DTB, NAND disabled
+orchard fw build p107 --chain iboot --data sources/orchard --out build/p107-fw          # ibss.raw
+orchard fw build p107 --type peripheral --data sources/orchard --out build/p107-fwp     # Wi-Fi, BT, touch, GPU
+OMA_RECOVERY_TOOLS_WORK=$PWD/build/ram-tools-arm \
+  sources/orchard/boot/initramfs/recovery/build-tools --arch arm                        # static dropbear, iw, wpa
+./scripts/build-p107-initramfs.sh                # BusyBox armhf
+./scripts/build-p107-initramfs-full.sh           # full image
 ```
 
-Avvio (scrive solo `/tmp/orchard-kdfu` su iOS; Linux gira in RAM):
+Boot (writes only `/tmp/orchard-kdfu` on iOS; Linux runs in RAM):
 
 ```bash
-# 1) host: attende il device in kDFU
+# 1) computer: wait for kDFU
 orchard run --wait 600 --data sources/orchard \
   --kernel build/p107-kernel/zImage --dtb build/p107-kernel/p107-nonand.dtb \
-  --initramfs build/p107-initramfs/initramfs.cpio.gz \
+  --initramfs build/p107-initramfs-full/initramfs.cpio.gz \
   --bootargs 'console=tty0 loglevel=7 rdinit=/init'
-# 2) iOS, via SSH: copiare kloader (asset di orchard-tools) e build/p107-fw/ibss.raw
-#    in /tmp/orchard-kdfu (come ibss.bin) e lanciare:
+# 2) iOS over SSH: copy kloader (orchard-tools asset) and build/p107-fw/ibss.raw
+#    to /tmp/orchard-kdfu (as ibss.bin), then run
 #    ./kloader -w 12,20,30,45,60,90,150,240,420 ./ibss.bin
-# 3) host: shell
+# 3) computer: serial shell or SSH over USB
 screen /dev/ttyACM0 115200
 ```
 
-`orchard run` (0.4.19) **non** fa da solo l'ingresso kDFU da iOS: lo fanno
-solo `install`/`launch`. Per questo il passo 2 è manuale. Per tornare a iOS:
+`orchard run` 0.4.19 does **not** enter kDFU from iOS by itself (only
+`install`/`launch` do), so step 2 is manual. Back to iOS: force restart
+(power + home) or `reboot`.
+
+### What this repository does NOT contain
+
+No iOS backup, SHSH blobs, ECID, UDID, serial number or IMEI; no Apple
+firmware (it is extracted on your host from Orchard's recipes); no binaries,
+private keys, tokens or passwords. `.gitignore` is a whitelist.
+
+### Layout
+
+- `PROJECT_STATUS.md` (short status), `CLAUDE_HANDOFF.md` (shared journal between AI assistants and Luke, Italian).
+- `docs/`: boot chain study, independent reviews, upstream contribution guide.
+- `scripts/`: preservation (backup, SHSH), source fetch, DTB and initramfs builds; `scripts/initramfs/` holds the RAM init, `lazarus-test`, `lazarus-wifi`.
+- `experiments/`: hardware test logs.
+
+### Contributing upstream
+
+[`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md) (Italian)
+lists what goes to which Orchard repository: the A5 m1n1 report, the
+`P105.mtprops` firmware-name bug, `brcmfmac-wcc`, `orchard run` and kDFU.
+
+---
+
+## Italiano
+
+Diario di lavoro, script e log per avviare Linux **in RAM** su un iPad mini di
+prima generazione, variante Wi-Fi + Cellular (iPad2,7 / P107AP / A5
+S5L8942X, 16 GB), con iOS 9.3.6 e jailbreak iocaste, **senza modificare iOS
+né la NAND**. Il lavoro si appoggia interamente su
+[OrchardLinux](https://github.com/OrchardLinux/orchard) (kernel, m1n1,
+recipe firmware, CLI `orchard`) e su Project Cascadia.
+
+> Stato al 15/12/2026: **Linux 6.12 gira in RAM sul P107**, entrando da kDFU
+> (kloader da iOS 9.3.6 + iocaste) e poi iBSS/iBEC 8.4.1 patchati → m1n1 →
+> Linux. Per quanto risulta dalla documentazione Orchard, è la prima volta che
+> la rotta m1n1 gira su una scheda A5.
+
+### Risultati
+
+| Cosa | Esito |
+|---|---|
+| Identità device | iPad2,7, P107AP, iOS 9.3.6 (13G37), 16 GB |
+| Ingresso kDFU con kloader da iOS 9.3.6 + iocaste (tfp0) | ✅ |
+| iBSS/iBEC 8.4.1 (12H321) patchati, avviati da kDFU | ✅ |
+| m1n1 32 bit + bootx → Linux 6.12.0-orchard-apple-armv7 | ✅ in ~4 s dopo bootx |
+| Shell root su USB serial (gadget ACM) | ✅ |
+| Console su framebuffer (simpledrm) | ✅ |
+| GPU SGX543MP2 (`sgx543.fw`) | ✅ microkernel avviato, 2 core (run3) |
+| Touch `apple-z2` (`P105.mtprops`) | ✅ controller pronto, input event (run3) |
+| Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
+| Bluetooth, batteria, retroilluminazione, accelerometro, tasti, scansione/connessione Wi-Fi, SSH via USB | 🧪 immagine "full" pronta, test da fare |
+| NAND | non toccata: controller disattivato nel DTB di test |
+
+Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
+(`run2` = primo boot, `run3` = boot con firmware).
+
+### Immagini RAM
+
+| Immagine | Script | Contenuto |
+|---|---|---|
+| base | `scripts/build-p107-initramfs.sh` | BusyBox + init minimal-boot di Orchard (shell seriale) |
+| fw | `FW_DIR=build/p107-fwp scripts/build-p107-initramfs.sh` | base + firmware + moduli touch e Wi-Fi |
+| **full** | `scripts/build-p107-initramfs-full.sh` | fw + Bluetooth, `regulatory.db` firmato, `iw`, `wpa_supplicant`, Dropbear su rete USB (solo chiave), `lazarus-test`, `lazarus-wifi` |
+
+Con l'immagine **full** (riproducibile, ~3,2 MB):
+- shell seriale: `screen /dev/ttyACM0 115200`
+- rete USB (NCM): iPad `10.77.0.2`, computer `10.77.0.1/24` sulla nuova
+  interfaccia USB, poi `ssh -i ~/.ssh/lazarus_ipad_ed25519 root@10.77.0.2`
+  (accetta solo la chiave pubblica data in fase di build; niente password)
+- `lazarus-test`: report di tutte le periferiche (chiede di toccare lo
+  schermo e premere i tasti); `lazarus-test --quick` salta i passi interattivi
+- `lazarus-wifi SSID`: si collega a una rete; la passphrase si digita e resta solo in RAM
+
+### Come riprodurre
+
+Gli stessi comandi della sezione inglese. Serve un host Linux con Podman,
+usbmuxd, il CLI `orchard` e SSH come root sull'iOS jailbroken; dettagli in
+[`docs/p107-boot-study.md`](docs/p107-boot-study.md) e nel diario
+[`CLAUDE_HANDOFF.md`](CLAUDE_HANDOFF.md).
+
+`orchard run` (0.4.19) **non** fa da solo l'ingresso kDFU da iOS (lo fanno
+solo `install`/`launch`): il passo con kloader è manuale. Per tornare a iOS:
 riavvio forzato (power + home) o `reboot` da Linux.
 
-## Sicurezza: cosa questo repo NON contiene
+### Cosa questo repo NON contiene
 
-- nessun backup iOS, blob SHSH, ECID, UDID, numero di serie o IMEI;
-- nessun firmware Apple (si estrae sull'host dalle recipe di Orchard);
-- nessun binario, chiave SSH, token o password.
+Nessun backup iOS, blob SHSH, ECID, UDID, numero di serie o IMEI; nessun
+firmware Apple (si estrae sull'host dalle recipe di Orchard); nessun binario,
+chiave privata, token o password. Il `.gitignore` è una whitelist.
 
-Il `.gitignore` è una whitelist: tutto è escluso salvo i file elencati.
+### Struttura
 
-## Struttura
-
-- `PROJECT_STATUS.md`: stato sintetico; `CLAUDE_HANDOFF.md`: diario
-  cronologico condiviso tra assistenti AI (Claude, Codex) e Luke.
-- `docs/`: studio della boot chain, revisioni indipendenti, guida al contributo
-  upstream ([`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md)).
-- `scripts/`: preservazione (backup, SHSH), fetch sorgenti, build initramfs e
-  DTB di test.
+- `PROJECT_STATUS.md` (stato sintetico), `CLAUDE_HANDOFF.md` (diario condiviso tra assistenti AI e Luke).
+- `docs/`: studio della boot chain, revisioni indipendenti, guida al contributo upstream.
+- `scripts/`: preservazione (backup, SHSH), fetch sorgenti, build di DTB e initramfs; `scripts/initramfs/` contiene init, `lazarus-test`, `lazarus-wifi`.
 - `experiments/`: log dei test su hardware.
 
-## Crediti
+### Contribuire a Orchard
 
-OrchardLinux (kernel, m1n1, tools, recipe P107 di
+[`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md) spiega cosa
+mandare a quale repository di Orchard: report m1n1 su A5, bug del nome
+`P105.mtprops`, `brcmfmac-wcc`, `orchard run` e kDFU.
+
+---
+
+## Credits / Crediti
+
+OrchardLinux (kernel, m1n1, tools, P107 data by
 [@infirms](https://github.com/infirms), issue #812), Project Cascadia (rzxvx),
-kloader (winocm, xerub), iocaste (staturnz).
+kloader (winocm, xerub), iocaste (staturnz), Dropbear, wpa_supplicant, iw,
+BusyBox, Debian wireless-regdb.
