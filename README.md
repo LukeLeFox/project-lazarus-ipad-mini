@@ -33,7 +33,7 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
 | SSH over USB network (NCM, key only) | ✅ (run4) |
 | Touch events | ✅ 1921 events read from the touchscreen (run4) |
-| Buttons (volume, home) | ✅ `gpio-keys` events (run4); side switch not verified |
+| Buttons (volume, home) and side switch | ✅ `gpio-keys` VOLUME_UP/DOWN, HOME (KEY_HOMEPAGE); side switch as KEY_MUTE (run4–run5) |
 | Wi-Fi scan with `iw` + signed regulatory.db | ✅ 10 networks (run4) |
 | Wi-Fi WPA2 join, DHCP, internet | ✅ ~31 Mbit/s down, after a brcmfmac fix ([`patches/linux/`](patches/linux/), run4) |
 | Same from a cold boot, 2.4 and 5 GHz | ✅ run5: WPA2-PSK on 5 GHz (WPA2/WPA3 transition network), -42 dBm; WPA3-SAE not tested yet |
@@ -41,7 +41,7 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | Battery and charger (PMU, HDQ) | ✅ capacity, voltage, current, temperature (run4) |
 | Backlight `apple-pmu-wled` | ✅ dimmed and restored, seen on screen (run4) |
 | Accelerometer lis3dsh | ✅ (run4) |
-| Audio (s5l-audio) | ✅ sound card registered (run4); playback not tested |
+| Audio (s5l-audio, 2x CS35L19) | ✅ playback on both channels, by ear (run5, Debian `aplay` from RAM) |
 | NAND | untouched: flash controller disabled in the test DTB |
 
 Logs: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
@@ -155,7 +155,7 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
 | SSH su rete USB (NCM, solo chiave) | ✅ (run4) |
 | Eventi touch | ✅ 1921 eventi letti dal touchscreen (run4) |
-| Tasti (volume, home) | ✅ eventi `gpio-keys` (run4); interruttore laterale non verificato |
+| Tasti (volume, home) e interruttore laterale | ✅ `gpio-keys` VOLUME_UP/DOWN, HOME (KEY_HOMEPAGE); interruttore come KEY_MUTE (run4–run5) |
 | Scansione Wi-Fi con `iw` + regulatory.db firmato | ✅ 10 reti (run4) |
 | Connessione Wi-Fi WPA2, DHCP, internet | ✅ ~31 Mbit/s in download, dopo una correzione a brcmfmac ([`patches/linux/`](patches/linux/), run4) |
 | Lo stesso da boot a freddo, 2,4 e 5 GHz | ✅ run5: WPA2-PSK a 5 GHz (rete mista WPA2/WPA3), -42 dBm; WPA3-SAE non ancora provato |
@@ -163,7 +163,7 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | Batteria e caricatore (PMU, HDQ) | ✅ carica, tensione, corrente, temperatura (run4) |
 | Retroilluminazione `apple-pmu-wled` | ✅ abbassata e ripristinata, verificata a vista (run4) |
 | Accelerometro lis3dsh | ✅ (run4) |
-| Audio (s5l-audio) | ✅ scheda registrata (run4); riproduzione non provata |
+| Audio (s5l-audio, 2x CS35L19) | ✅ riproduzione su entrambi i canali, verificata a orecchio (run5, `aplay` Debian in RAM) |
 | NAND | non toccata: controller disattivato nel DTB di test |
 
 Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)

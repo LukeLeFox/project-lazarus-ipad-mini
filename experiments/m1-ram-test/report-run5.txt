@@ -70,3 +70,15 @@ Report saved in /run/lazarus/report.txt (orchard pull --serial /run/lazarus/repo
          (network in WPA2/WPA3 transition mode: the client chose WPA2-PSK, not SAE)
   [OK]   DHCP lease, default route, ping 1.1.1.1 ~10 ms
   Network name, BSSID, LAN addresses and passphrase deliberately omitted.
+
+== Audio, buttons, side switch (run5, 08:39-08:42 UTC, Luke listening) ==
+  ALSA tools: Debian bookworm armhf alsa-utils 1.2.8 + libasound2 + libc6,
+  run through the armhf loader from /run/alsa (RAM only).
+  [OK]   card 0 "iPad mini 1 speakers": 1 playback PCM, 2x CS35L19 (rev b0),
+         S16_LE/S32_LE, 2 ch, 32/48 kHz; mixer: Left/Right Speaker Volume 0-228 (0.5 dB steps)
+  [OK]   playback at -12 dB: Debian voice samples, 1 kHz left-only and
+         right-only beeps (heard as two separate beeps), 440 Hz on both
+  [--]   which physical speaker is left/right: not identifiable by ear
+  [OK]   gpio-keys: VOLUME_DOWN, VOLUME_UP (with autorepeat), HOME as KEY_HOMEPAGE (172)
+  [OK]   gpio-keys-switch: side switch as KEY_MUTE (113), 7 transitions
+  [--]   power button not pressed on purpose (it shuts Linux down)

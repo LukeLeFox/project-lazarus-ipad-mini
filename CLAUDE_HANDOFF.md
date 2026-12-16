@@ -356,3 +356,13 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   - Prossimi: WPA3-SAE vero (lazarus-wifi con key_mgmt SAE + ieee80211w;
     il driver offre SAE offload solo con FWSUP, qui disattivato: da
     studiare), audio, interruttore laterale, invio upstream della patch.
+- Claude, 2026-12-16: **audio, tasti e interruttore OK (run5)**. aplay/amixer
+  da pacchetti Debian bookworm armhf (alsa-utils 1.2.8, libasound2, libc6)
+  copiati in /run/alsa e lanciati con il loader armhf (tinyalsa non è in
+  bookworm). Scheda "iPad mini 1 speakers", 2x CS35L19, S16/S32, 2 canali,
+  32/48 kHz, mixer Left/Right Speaker Volume 0-228. Sessione di 10 minuti
+  (Luke chiede sempre finestre di almeno 5 minuti per i test interattivi):
+  voci Debian, bip 1 kHz solo sinistra e solo destra (sentiti come due bip
+  separati), 440 Hz stereo. Lato fisico non distinguibile a orecchio.
+  Tasti: VOLUME_UP/DOWN, HOME = KEY_HOMEPAGE (172); interruttore laterale =
+  KEY_MUTE su gpio-keys-switch. Power non premuto di proposito.
