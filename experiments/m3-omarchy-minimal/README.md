@@ -1,11 +1,10 @@
-# run7 (proposta) — Omarchy A minimal / Omarchy A without Quickshell
+# run7 — Omarchy A minimal / Omarchy A without Quickshell
 
-Stato 16/12/2026: **preparato offline, non ancora provato sull'iPad.** La prova
-sul dispositivo si fa solo con l'ok di Luke, con almeno 5 minuti per le parti
-interattive. Nessuna scrittura NAND; su iOS solo ciò che `orchard launch` fa
-sempre (kloader e iBSS in `/tmp/orchard-kdfu`).
+Stato 16/12/2026: **provato sull'iPad** (ok di Luke), risultati in fondo.
+Nessuna scrittura NAND; su iOS solo ciò che `orchard launch` fa sempre
+(kloader e iBSS in `/tmp/orchard-kdfu`).
 
-Status: **prepared offline, not tried on the iPad yet.**
+Status: **tested on the iPad**, results at the end.
 
 ## Obiettivo / Goal
 
@@ -73,7 +72,7 @@ Due adattamenti necessari senza Quickshell:
 La sessione minimal **non ha blocco schermo né PIN**: va bene per una prova
 collegata al PC, non per l'uso quotidiano.
 
-## Protocollo proposto / Proposed protocol (da approvare)
+## Protocollo / Protocol
 
 1. iPad in iOS, collegato. Avvio della copia:
    `orchard launch --disk ~/.local/share/orchard/disks/omarchy-a-p107-minimal.img --ios-key ~/.ssh/lazarus_ipad_ed25519 --wait 1200`
@@ -97,4 +96,61 @@ Per tornare alla sessione completa nella copia, anche offline:
 
 ## Risultati / Results
 
-Da riempire dopo la prova.
+Una sola accensione (16/12/2026, 14:08–14:23), copia minimal del disco,
+kernel 6.12.0-orchard-apple-armv7. Report completi: `minimal-riposo.txt`,
+`minimal-dopo-uso.txt`, `full-riposo.txt`.
+
+| | minimal a riposo | minimal dopo l'uso | full a riposo |
+|---|---|---|---|
+| uptime | 341 s | 448 s | 854 s (8 min dopo il cambio) |
+| **MemAvailable** | **248 MB** | **250 MB** | **201 MB** |
+| dati in zram | 1 MB | 1 MB | 70 MB (28 MB di RAM) |
+| PSS dei processi di `tablet` | 75 MB | 77 MB | 107 MB (con 70 MB già in zram) |
+| PSI memoria / I/O (avg60) | 0 / 0.5% | 0 / 1.2% | 0 / 0.1% |
+| pezzi del desktop | labwc, foot, wvkbd | uguale | labwc, **quickshell**, wvkbd, **udiskie**, **udisksd** |
+
+- **La minimal sta sopra l'obiettivo di 200 MB** con margine (248 MB) e senza
+  swap. La full ci arriva appena (201 MB) e solo spingendo 70 MB in zram.
+- Costo della full rispetto alla minimal: ~47 MB di `MemAvailable` in meno
+  **più** 70 MB spostati in zram, cioè circa 90 MB di memoria di lavoro in
+  più. I più pesanti: **Quickshell ~92 MB RSS** (78 MB PSS), **udiskie 16 MB**
+  + **udisksd 6 MB**, portali xdg e at-spi ~20 MB.
+- Avvio: il desktop minimal è partito a 40 s dal kernel (autostart a 40,3 s,
+  splash rilasciato correttamente).
+- Prova interattiva di Luke sulla minimal (touch, tastiera a schermo,
+  rotazione, tasti, reattività): **tutto ok**.
+- Wi-Fi connesso da solo in entrambe le sessioni.
+- Rete USB sul PC: un profilo NetworkManager **DHCP** (temporaneo) basta;
+  l'iPad assegna 172.16.42.2.
+
+### Attenzione: il passaggio automatico a Edge / Caveat: automatic move to edge
+
+Durante questa accensione (14:09, ~1 min dopo l'avvio)
+`omarchy-channel-edge.service` ha portato il sistema dal canale Stable al
+canale **Edge**: `omarchy-a` 0.6.2 → `omarchy-a-dev` 0.6.2.1421, `mesa` →
+`mesa-dev`, e un kernel più recente (20261216.1159) installato per il
+prossimo avvio. Lo script (`/usr/lib/omarchy-a/channel-edge`) lo fa su ogni
+tablet al primo avvio con rete, **a meno che esista
+`/var/lib/omarchy-a/channel-stable.chosen`** (`omarchy-channel-set stable`):
+la scelta "Stable" dell'installer non basta. In run6 non era successo
+(probabilmente niente rete al momento dell'avvio); il disco di run6 lo farà
+al prossimo avvio con Wi-Fi.
+
+Effetto sulle misure: la minimal era già partita (labwc e i suoi processi
+con i file di prima), la full è ripartita dopo il cambio, quindi con la
+Quickshell e la Mesa di **omarchy-a-dev**. Le versioni di labwc (0.20.2-27) e
+quickshell (0.3.2-1) sono le stesse. Il confronto principale (Quickshell e
+udiskie) regge, ma non è tra due 0.6.2 identiche.
+
+Il ritardo di `graphical.target` (2 min 44 s in `systemd-analyze`) viene da questo
+servizio, non il desktop.
+
+### Prossimi passi / Next steps
+
+- Decidere il canale: restare su Edge nella copia, oppure ripartire da una
+  nuova copia di run6 con `channel-stable.chosen` creato offline prima del
+  primo avvio (per misure tra versioni identiche).
+- Browser e video nella minimal, in prove separate.
+- Pannello leggero solo se serve (Quickshell da solo vale ~80–90 MB).
+- Valutare se togliere udiskie anche dalla full: sul P107 il bus USB host
+  serve solo al Wi-Fi.

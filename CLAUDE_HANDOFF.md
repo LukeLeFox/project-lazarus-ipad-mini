@@ -460,3 +460,20 @@ scrittura NAND.
     `ssh ipad` (provata sul PC, non ancora sull'iPad).
   - Protocollo in experiments/m3-omarchy-minimal/README.md. Nessun avvio né
     scrittura sull'iPad fatti: aspetto l'ok di Luke.
+- Claude, 2026-12-16: **run7 fatto** (ok di Luke). `orchard launch --disk`
+  sulla copia minimal; rete USB sul PC con profilo DHCP temporaneo
+  (orchard-usb-tmp). Minimal: autostart a 40 s, foot e tastiera, niente
+  Quickshell/udisksd; **248 MB disponibili a riposo, 250 dopo l'uso**, swap
+  vuoto. Luke: prova interattiva tutto ok. Poi `echo full >
+  ~/.config/lazarus/session; pkill -x labwc`, Luke ha sbloccato col PIN:
+  full **201 MB** con 70 MB in zram; Quickshell ~92 MB RSS, udiskie 16 MB,
+  udisksd 6 MB.
+  - **Passaggio automatico a Edge**: omarchy-channel-edge.service (14:09) ha
+    sostituito omarchy-a 0.6.2 con omarchy-a-dev, mesa con mesa-dev e
+    installato il kernel 20261216.1159 per il prossimo avvio. Lo fa ogni
+    tablet al primo avvio con rete se manca
+    /var/lib/omarchy-a/channel-stable.chosen; la scelta Stable
+    dell'installer non lo crea. Il disco di run6 lo farà al prossimo avvio
+    con rete. La full misurata è quindi quella di Edge.
+  - La copia è ora in sessione **full** ed Edge. iPad ancora acceso in
+    Omarchy (sessione full) al momento della nota.

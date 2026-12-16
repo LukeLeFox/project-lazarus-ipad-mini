@@ -198,3 +198,14 @@ disattivato (senza shell il blocco non arriva mai e la sessione riparte in
 ciclo). La minimal non ha blocco schermo. Script di misura in sola lettura.
 Protocollo e dettagli: experiments/m3-omarchy-minimal/. **Prova
 sull'iPad non ancora fatta: serve l'ok di Luke.**
+
+### Run7 – Omarchy A minimal provato (2026-12-16)
+
+Stessa accensione, copia del disco: **minimal 248 MB disponibili a riposo**
+(swap vuoto), full 201 MB con 70 MB già in zram. Quickshell ~80–90 MB,
+udiskie+udisksd ~22 MB. Prova interattiva di Luke sulla minimal: tutto ok.
+Attenzione: al primo avvio con rete Omarchy passa da solo al canale Edge
+(omarchy-a-dev, mesa-dev, kernel nuovo) se non esiste
+/var/lib/omarchy-a/channel-stable.chosen; è successo durante questa prova,
+quindi la full misurata è quella di Edge. Dettagli in
+experiments/m3-omarchy-minimal/.
