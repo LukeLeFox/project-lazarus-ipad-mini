@@ -163,3 +163,38 @@ GPU, tastiera a schermo, rotazione, touch e Wi-Fi WPA2 funzionano con il
 kernel stock. Firefox esaurisce la RAM; video H.264 240p fluido, 480p al
 limite. Wi-Fi perso dopo la sospensione (rimedio noto). iOS e NAND non
 toccati. Dettagli in experiments/m2-omarchy-live/.
+
+## Prossimo esperimento proposto — Omarchy A minimal
+
+Dopo run6, Luke ha approvato di documentare la proposta di alleggerimento.
+Il desktop labwc + Quickshell da solo era utilizzabile. Firefox ha causato
+thrashing con 474 MB di RAM e disco USB. Il contributo specifico di Quickshell
+alla pressione di memoria resta da misurare.
+
+- Preparare una copia di test del disco Omarchy sul PC, preservando run6.
+- Mantenere kernel, Mesa, touch, rotazione, Wi-Fi e audio già verificati.
+- Confrontare prima il desktop attuale con labwc senza Quickshell e servizi
+  grafici non necessari. Aggiungere foot e wvkbd se disponibili, un pannello
+  leggero solo se utile.
+- Registrare MemAvailable, uso per processo, PSI memoria/I/O, zram e tempi di
+  avvio. Obiettivo indicativo 200 MB disponibili a riposo, da verificare.
+- Verificare fluidità touch, tastiera, rotazione, rete e audio. Browser e video
+  in prove separate, con finestra concordata per i test interattivi.
+- Valutare Debian minimal ARMv7 e Alpine solo dopo il confronto.
+
+Nessun nuovo test su iPad autorizzato da questa consegna. Per avvio o scritture
+su iOS serve l'ok esplicito di Luke. Nessuna modifica alla NAND.
+
+### Omarchy A minimal – preparazione offline (2026-12-16)
+
+Fatto senza toccare l'iPad: copia del disco di run6
+(`omarchy-a-p107-minimal.img`, run6 verificato invariato via sha256) con una
+sessione scelta da `~/.config/lazarus/session` (full o minimal). La minimal
+toglie Quickshell, auto-luminosità e udiskie/udisksd (~22 MB, avviati perché
+il P107 ha un bus USB host solo per il Wi-Fi); tiene rotazione, interruttore,
+tastiera a schermo e apre `foot`. Due adattamenti: lo splash di avvio va
+rilasciato dall'autostart, e il timeout di inattività di omarchy-powerd va
+disattivato (senza shell il blocco non arriva mai e la sessione riparte in
+ciclo). La minimal non ha blocco schermo. Script di misura in sola lettura.
+Protocollo e dettagli: experiments/m3-omarchy-minimal/. **Prova
+sull'iPad non ancora fatta: serve l'ok di Luke.**

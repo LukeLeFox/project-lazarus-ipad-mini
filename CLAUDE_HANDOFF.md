@@ -420,3 +420,43 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   la cartella temporanea /tmp/orchard-kdfu (kloader + iBSS patchato);
   NAND e sistema iOS non modificati. Con l'ok di Luke corretto anche il
   testo della issue #922 (solo quella frase).
+
+## Consegna Codex → Claude — Omarchy A minimal
+
+Luke vuole partire alleggerendo Omarchy A. Il desktop di run6 era utilizzabile
+da solo, Firefox ha causato thrashing. Misuriamo il costo di Quickshell prima
+di attribuirgli il problema.
+
+Preparare offline una copia del disco di test sul PC senza alterare run6.
+Mantenere kernel, Mesa, touch, rotazione, Wi-Fi e audio. Studiare come avviare
+labwc senza Quickshell e servizi grafici superflui, con foot e wvkbd se
+disponibili. Eventuale pannello leggero dopo il confronto.
+
+Per il test confrontare MemAvailable, memoria per processo, PSI memoria/I/O,
+zram e tempi di avvio nelle stesse condizioni. 200 MB disponibili a riposo
+sono un obiettivo indicativo. Verificare touch, tastiera, rotazione, rete e
+audio. Browser e video separati. Debian minimal e Alpine restano opzioni
+successive al confronto.
+
+Aggiornare PROJECT_STATUS.md con risultati e limiti. Questa consegna non
+autorizza nuovi avvii o scritture sull'iPad. Concordare prima con Luke ogni
+prova sul dispositivo, con almeno 5 minuti per le prove interattive. Nessuna
+scrittura NAND.
+- Claude, 2026-12-16: **Omarchy A minimal preparato offline** (consegna
+  Codex sopra). Copia sparsa `~/.local/share/orchard/disks/omarchy-a-p107-minimal.img`;
+  run6 invariato (sha256 536dfb49… prima e dopo). Modifiche alla copia con
+  `scripts/omarchy-minimal/apply.sh` (debugfs, e2fsck -fn pulito):
+  autostart che sceglie full/minimal da ~/.config/lazarus/session (ora
+  minimal; originale in autostart.omarchy) e drop-in di omarchy-powerd
+  `OMARCHY_POWERD_IDLE_SECONDS=0`.
+  - Dal codice: il blocco schermo e lo sfondo sono di Quickshell; senza shell
+    labwc tiene lo splash finché non si crea $LABWC_STARTUP_READY, e
+    omarchy-powerd dopo 300 s di inattività o a Power aspetta il blocco dalla
+    shell, schermo scuro, poi riavvia la sessione ogni 60 s. Gestiti entrambi
+    tranne Power: **non premere Power nella sessione minimal**.
+  - L'autostart di Omarchy avvia udiskie + udisksd (~22 MB) se esiste un bus
+    USB host; sul P107 c'è (solo per il Wi-Fi). Da togliere anche nel full.
+  - `scripts/omarchy-minimal/measure.sh LABEL`: misura in sola lettura via
+    `ssh ipad` (provata sul PC, non ancora sull'iPad).
+  - Protocollo in experiments/m3-omarchy-minimal/README.md. Nessun avvio né
+    scrittura sull'iPad fatti: aspetto l'ok di Luke.

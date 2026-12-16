@@ -1,0 +1,38 @@
+#!/bin/bash
+# Project Lazarus: ~/.config/labwc/autostart for the Omarchy A test copy.
+# ~/.config/lazarus/session chooses the session at each labwc start:
+#   full     Omarchy A as shipped (the package's autostart, Quickshell included)
+#   minimal  labwc without Quickshell: rotation, mute switch, on-screen
+#            keyboard and a foot terminal; no lock screen, no panel, no udiskie
+# Switch from SSH with:  echo minimal > ~/.config/lazarus/session; pkill -x labwc
+# (the login session starts labwc again and this file runs again).
+mode=$(head -n1 "$HOME/.config/lazarus/session" 2>/dev/null)
+log=${XDG_RUNTIME_DIR:-/tmp}/lazarus-session.log
+echo "$(date +%T) session=${mode:-full} uptime=$(cut -d' ' -f1 /proc/uptime)" >> "$log"
+
+if [ "$mode" != minimal ]; then
+  . /usr/share/omarchy/default/labwc/autostart
+  return 0 2>/dev/null || exit 0
+fi
+
+export OMARCHY_PATH=/usr/share/omarchy
+# Same as the package's autostart: scale, rotation, environment for user
+# services, side mute switch, on-screen keyboard (it opens by itself on a
+# text field, as in the full session).
+/usr/libexec/arch-ipad-scale-output > "$XDG_RUNTIME_DIR/arch-ipad-display.log" 2>&1 || true
+/usr/libexec/arch-ipad-rotate-output > "$XDG_RUNTIME_DIR/arch-ipad-rotation.log" 2>&1 &
+systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP XDG_SESSION_TYPE > "$XDG_RUNTIME_DIR/arch-ipad-user-env.log" 2>&1
+/usr/libexec/omarchy-mute-switch > "$XDG_RUNTIME_DIR/omarchy-mute-switch.log" 2>&1 &
+printf '0\n' > "$XDG_RUNTIME_DIR/omarchy-keyboard-visible"
+"$OMARCHY_PATH/bin/omarchy-keyboard" run > "$XDG_RUNTIME_DIR/omarchy-keyboard.log" 2>&1 &
+# Left out on purpose: Quickshell (panel, lock, launcher, wallpaper),
+# auto-brightness (off until enabled), udiskie + udisksd (~22 MB: the P107
+# has a USB host bus, but only for its Wi-Fi chip).
+
+# A terminal to start anything else from (mpv, firefox, ...).
+foot --maximized > "$XDG_RUNTIME_DIR/lazarus-foot.log" 2>&1 &
+
+# The shell normally tells labwc its first picture is ready, and labwc then
+# drops the boot splash. Without the shell, say it here.
+[ -n "${LABWC_STARTUP_READY:-}" ] && touch "$LABWC_STARTUP_READY"
+echo "$(date +%T) minimal started" >> "$log"
