@@ -1,9 +1,9 @@
 # Contributo a Orchard / Contribution to Orchard (bozza / draft)
 
 Un solo contributo: il **report dei test sul P107**, da aprire come issue su
-OrchardLinux/orchard (label documentation). **Non ancora inviato**: Luke lo
-rilegge e lo invia.
-One contribution only: the **P107 test report**. Not sent yet.
+OrchardLinux/orchard. **Aperto il 16/12/2026: [orchard#922](https://github.com/OrchardLinux/orchard/issues/922)**
+(con l'ok di Luke, dal suo account).
+One contribution only: the **P107 test report**, opened as orchard#922.
 
 - [01-orchard-p107-hardware-report.md](01-orchard-p107-hardware-report.md):
   Linux in RAM, Omarchy A dal file disco, e in fondo le note emerse dai

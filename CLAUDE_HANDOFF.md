@@ -407,3 +407,8 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   (report test P107: RAM + Omarchy A + note su Wi-Fi dopo sospensione, lock
   del kernel, messaggio CLI, docs A5). Rimosse le bozze 02–06 (restano
   nella storia git). Non inviata: la invia Luke.
+- Claude, 2026-12-16: **report dei test aperto: OrchardLinux/orchard#922**
+  (ok di Luke, account LukeLeFox, nessuna etichetta). Rispettate le regole
+  di CONTRIBUTING.md (niente firmware, DTB estratti o dati privati). Aggiunta
+  una tabella con gli stati suggeriti per devices/p107/device.toml: il
+  device.toml aspettava "a cellular unit" e il nostro A1455 lo è.
