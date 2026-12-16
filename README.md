@@ -17,6 +17,10 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 > kDFU (kloader on iOS 9.3.6 + iocaste), then patched iBSS/iBEC 8.4.1 →
 > m1n1 → Linux. As far as Orchard's documentation says, this is the first
 > time the m1n1 route has run on an A5 board.
+>
+> **run6: a full desktop (Omarchy A, labwc) runs on the P107 from a disk
+> file on the computer**, with GPU, on-screen keyboard, auto-rotate and
+> Wi-Fi on Orchard's stock kernel. See [Live desktop](#live-desktop-omarchy-a-run6).
 
 ### Results
 
@@ -35,7 +39,7 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | Touch events | ✅ 1921 events read from the touchscreen (run4) |
 | Buttons (volume, home) and side switch | ✅ `gpio-keys` VOLUME_UP/DOWN, HOME (KEY_HOMEPAGE); side switch as KEY_MUTE (run4–run5) |
 | Wi-Fi scan with `iw` + signed regulatory.db | ✅ 10 networks (run4) |
-| Wi-Fi WPA2 join, DHCP, internet | ✅ ~31 Mbit/s down, after a brcmfmac fix ([`patches/linux/`](patches/linux/), run4) |
+| Wi-Fi WPA2 join, DHCP, internet | ✅ ~31 Mbit/s down; in our minimal RAM image it needed a brcmfmac fix ([`patches/linux/`](patches/linux/), run4), the full system does not (run6) |
 | Same from a cold boot, 2.4 and 5 GHz | ✅ run5: WPA2-PSK on 5 GHz (WPA2/WPA3 transition network), -42 dBm; WPA3-SAE not tested yet |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` up, firmware build 2383 (run4) |
 | Battery and charger (PMU, HDQ) | ✅ capacity, voltage, current, temperature (run4) |
@@ -46,6 +50,26 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 
 Logs: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
 (`run2` = first boot, `run3` = boot with firmware, `run4` = full image, `run5` = cold boot with the Wi-Fi fix).
+
+### Live desktop (Omarchy A, run6)
+
+Omarchy A 0.6.2 (Arch Linux ARM, labwc + Quickshell) installed with
+`orchard install omarchy-a --disk` into a **disk file on the computer** and
+started with `orchard launch --disk`: the iPad reads its root over USB, iOS
+and the NAND are not changed (the NAND is visible read-only, not mounted).
+Orchard's stock kernel, none of our patches.
+
+| What | Result |
+|---|---|
+| Desktop, touch, GPU (Mesa `apple_sgx_dri`, GLES2) | ✅ |
+| On-screen keyboard (`wvkbd`), auto-rotate | ✅ |
+| Wi-Fi WPA2-PSK with NetworkManager | ✅ 72 Mbit/s link, ~31 Mbit/s download |
+| Kernel → graphical target | ~35 s |
+| Firefox + desktop | ❌ memory thrashing (474 MB RAM): unusable |
+| Video, `mpv` H.264 240p / 480p, software decode | ✅ smooth (~40% CPU) / watchable at the limit (~60%) |
+| Wi-Fi after suspend | ❌ chip comes back unauthorized; workaround in the log |
+
+Details, numbers and workarounds: [`experiments/m2-omarchy-live/`](experiments/m2-omarchy-live/).
 
 ### RAM images
 
@@ -121,8 +145,10 @@ private keys, tokens or passwords. `.gitignore` is a whitelist.
 ### Contributing upstream
 
 [`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md) (Italian)
-lists what goes to which Orchard repository: the A5 m1n1 report, the
-`P105.mtprops` firmware-name bug, `brcmfmac-wcc`, `orchard run` and kDFU.
+lists what goes to which Orchard repository. The report drafts, checked
+against upstream for duplicates, are in [`docs/segnalazioni/`](docs/segnalazioni/):
+the P107 hardware report (RAM and desktop), Wi-Fi lost after suspend, the
+P107 kernel lock and a misleading CLI message. Not sent yet.
 
 ---
 
@@ -139,6 +165,10 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 > (kloader da iOS 9.3.6 + iocaste) e poi iBSS/iBEC 8.4.1 patchati → m1n1 →
 > Linux. Per quanto risulta dalla documentazione Orchard, è la prima volta che
 > la rotta m1n1 gira su una scheda A5.
+>
+> **run6: un desktop completo (Omarchy A, labwc) gira sul P107 da un file
+> disco sul PC**, con GPU, tastiera a schermo, rotazione automatica e Wi-Fi
+> con il kernel stock di Orchard. Vedi [Desktop live](#desktop-live-omarchy-a-run6).
 
 ### Risultati
 
@@ -157,7 +187,7 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | Eventi touch | ✅ 1921 eventi letti dal touchscreen (run4) |
 | Tasti (volume, home) e interruttore laterale | ✅ `gpio-keys` VOLUME_UP/DOWN, HOME (KEY_HOMEPAGE); interruttore come KEY_MUTE (run4–run5) |
 | Scansione Wi-Fi con `iw` + regulatory.db firmato | ✅ 10 reti (run4) |
-| Connessione Wi-Fi WPA2, DHCP, internet | ✅ ~31 Mbit/s in download, dopo una correzione a brcmfmac ([`patches/linux/`](patches/linux/), run4) |
+| Connessione Wi-Fi WPA2, DHCP, internet | ✅ ~31 Mbit/s in download; nella nostra immagine RAM minima serviva una correzione a brcmfmac ([`patches/linux/`](patches/linux/), run4), nel sistema completo no (run6) |
 | Lo stesso da boot a freddo, 2,4 e 5 GHz | ✅ run5: WPA2-PSK a 5 GHz (rete mista WPA2/WPA3), -42 dBm; WPA3-SAE non ancora provato |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` attivo, firmware build 2383 (run4) |
 | Batteria e caricatore (PMU, HDQ) | ✅ carica, tensione, corrente, temperatura (run4) |
@@ -168,6 +198,26 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 
 Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
 (`run2` = primo boot, `run3` = boot con firmware, `run4` = immagine full, `run5` = boot a freddo con la correzione Wi-Fi).
+
+### Desktop live (Omarchy A, run6)
+
+Omarchy A 0.6.2 (Arch Linux ARM, labwc + Quickshell) installato con
+`orchard install omarchy-a --disk` in un **file disco sul PC** e avviato con
+`orchard launch --disk`: l'iPad legge la sua root via USB, iOS e NAND non
+vengono modificati (la NAND è visibile in sola lettura, non montata).
+Kernel stock di Orchard, nessuna nostra patch.
+
+| Cosa | Esito |
+|---|---|
+| Desktop, touch, GPU (Mesa `apple_sgx_dri`, GLES2) | ✅ |
+| Tastiera a schermo (`wvkbd`), rotazione automatica | ✅ |
+| Wi-Fi WPA2-PSK con NetworkManager | ✅ link 72 Mbit/s, ~31 Mbit/s in download |
+| Kernel → desktop grafico | ~35 s |
+| Firefox + desktop | ❌ la RAM (474 MB) finisce, il sistema rallenta fino a essere inutilizzabile |
+| Video, `mpv` H.264 240p / 480p, decodifica software | ✅ fluido (~40% CPU) / guardabile, al limite (~60%) |
+| Wi-Fi dopo la sospensione | ❌ il chip torna non autorizzato; rimedio nel resoconto |
+
+Dettagli, misure e rimedi: [`experiments/m2-omarchy-live/`](experiments/m2-omarchy-live/).
 
 ### Immagini RAM
 
@@ -214,8 +264,10 @@ chiave privata, token o password. Il `.gitignore` è una whitelist.
 ### Contribuire a Orchard
 
 [`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md) spiega cosa
-mandare a quale repository di Orchard: report m1n1 su A5, bug del nome
-`P105.mtprops`, `brcmfmac-wcc`, `orchard run` e kDFU.
+mandare a quale repository di Orchard. Le bozze delle segnalazioni,
+verificate contro i duplicati, sono in [`docs/segnalazioni/`](docs/segnalazioni/):
+report hardware P107 (RAM e desktop), Wi-Fi perso dopo la sospensione, lock
+del kernel senza P107 e un messaggio fuorviante del CLI. Non ancora inviate.
 
 ---
 

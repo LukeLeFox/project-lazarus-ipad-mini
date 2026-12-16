@@ -154,3 +154,12 @@ tasti, Wi-Fi (scan), Bluetooth, batteria, backlight, accelerometro e audio
 riconosciuti. Wi-Fi WPA2 con internet funzionante dopo una patch a brcmfmac
 (patches/linux/). Run5 (boot a freddo, immagine 7e574a6f): Wi-Fi WPA2 a 5 GHz con internet.
 Restano: WPA3-SAE, riproduzione audio, interruttore laterale. Report in experiments/m1-ram-test/report-run4.txt.
+
+## Run6 – desktop live Omarchy A (2026-12-16)
+
+Omarchy A 0.6.2 installato con `orchard install omarchy-a --disk` in un
+file disco sul PC e avviato con `orchard launch --disk`: desktop labwc,
+GPU, tastiera a schermo, rotazione, touch e Wi-Fi WPA2 funzionano con il
+kernel stock. Firefox esaurisce la RAM; video H.264 240p fluido, 480p al
+limite. Wi-Fi perso dopo la sospensione (rimedio noto). iOS e NAND non
+toccati. Dettagli in experiments/m2-omarchy-live/.

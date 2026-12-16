@@ -366,3 +366,39 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   separati), 440 Hz stereo. Lato fisico non distinguibile a orecchio.
   Tasti: VOLUME_UP/DOWN, HOME = KEY_HOMEPAGE (172); interruttore laterale =
   KEY_MUTE su gpio-keys-switch. Power non premuto di proposito.
+- Claude, 2026-12-16: **run6, desktop live Omarchy A dal file disco** (ok
+  di Luke per: download ~920 MB, file disco sparso da 32 GB in
+  ~/.local/share/orchard/disks/, kernel e DTB stock di Orchard con la NAND
+  visibile in sola lettura). Resoconto completo: experiments/m2-omarchy-live/.
+  - CLI orchard aggiornato a 0.4.20 (checksum verificato; la 0.4.19 resta
+    in ~/.local/bin/orchard-0.4.19).
+  - Primo tentativo fallito per colpa mia: `--no-kloader` con l'iPad in iOS
+    → "This iPadOS version isn't supported yet / needs iPadOS ." (il P107
+    non ha percorsi di accesso in device.toml, quindi la lista versioni è
+    vuota). Senza quell'opzione il CLI fa kloader via SSH da solo con
+    `--ios-key ~/.ssh/lazarus_ipad_ed25519`.
+  - Install 505 s (immagine 965 MB a 2,2 MB/s via USB). Password e PIN
+    dell'utente `tablet` scelti e digitati da Luke, mai visti né salvati.
+  - Launch: m1n1 in ~25 s, disco agganciato a 39 s, desktop in ~35 s dal
+    kernel. Sul PC NetworkManager non configura da solo l'interfaccia USB
+    (l'iPad è 172.16.42.1 con udhcpd): profilo temporaneo orchard-usb-tmp
+    (172.16.42.2/24, save no). Poi `ssh ipad` (utente tablet, chiave).
+  - Funzionano: desktop labwc + Quickshell, GPU (Mesa apple_sgx_dri),
+    wvkbd, rotazione automatica, touch, Wi-Fi WPA2 con NetworkManager e
+    **kernel stock** (72 Mbit/s di link, ~31 Mbit/s reali), audio PipeWire.
+  - Firefox + desktop: thrashing (474 MB di RAM, zram, codice riletto dal
+    disco USB). Chiuso Firefox con SIGTERM su richiesta di Luke.
+  - Video: YouTube in streaming dà 403 (yt-dlp). File scaricato da Luke,
+    copiato via `ssh 'cat > file'` (niente sftp-server). mpv H.264 240p
+    fluido (~40% CPU), 480p guardabile al limite (~60%).
+  - **Wi-Fi perso dopo la sospensione**: il chip torna con authorized=0.
+    Luke ha rimesso `authorized=1` e mascherato sleep/suspend.target
+    (`sudo systemctl unmask sleep.target suspend.target` per tornare
+    indietro). L'accesso SSH con password NON è stato attivato.
+  - Bozze: **B ritirata** (in Omarchy brcmfmac_wcc si carica da solo, e
+    examples/hardware-check apre già modprobe: era il nostro initramfs);
+    **C ridimensionata** (offload FWSUP + wpa_supplicant 2.12 funziona;
+    resta solo il dettaglio di sup_wpa non azzerato). Nuove: 05 Wi-Fi dopo
+    sospensione, 06 messaggio "iPadOS .". A aggiornata con il desktop.
+  - Il file disco (~3,4 GB usati) resta sul PC; `orchard launch --disk`
+    lo riavvia. Nessuna modifica a iOS.

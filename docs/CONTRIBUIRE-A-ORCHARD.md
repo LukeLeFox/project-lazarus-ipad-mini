@@ -140,3 +140,14 @@ di OrchardLinux/linux. Per il P107 serve anche che Orchard passi
 questo firmware): da proporre come issue su OrchardLinux/orchard con i log
 di run4. Prima dell'invio: firmare la patch con il proprio nome reale
 (`Signed-off-by`), come richiesto dal kernel.
+
+### Aggiornamento dopo run6 (16/12/2026, desktop Omarchy A)
+
+- **Punto 5 ritirato**: in Omarchy `brcmfmac_wcc` si carica da solo e gli
+  esempi di Orchard aprono già modprobe; il problema era del nostro initramfs.
+- **Punto 7 ridimensionato**: con il kernel stock, NetworkManager e
+  wpa_supplicant 2.12 il WPA2 funziona con l'offload del firmware. Non serve
+  chiedere a Orchard `feature_disable=0x2000`. La patch resta un
+  miglioramento facoltativo per linux-wireless.
+- Nuove bozze: Wi-Fi perso dopo la sospensione, messaggio "iPadOS ." con
+  `--no-kloader`. Elenco aggiornato in [`segnalazioni/`](segnalazioni/README.md).

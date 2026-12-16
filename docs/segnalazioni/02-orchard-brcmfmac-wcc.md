@@ -1,3 +1,10 @@
+> **RITIRATA / WITHDRAWN (16/12/2026, run6).** Non inviare. In Omarchy A
+> `brcmfmac_wcc` si carica da solo tramite request_module, e
+> `examples/hardware-check/init` di Orchard apre già
+> `/proc/sys/kernel/modprobe`. Il fallimento di run3 era del nostro
+> initramfs, che chiudeva il percorso di modprobe. Do not send: the failure
+> came from our own initramfs; Orchard's payloads already handle it.
+
 **Repo:** OrchardLinux/orchard · **Label:** bug
 
 **Title:** P105/P107 RAM payloads: brcmfmac fails to probe without brcmfmac-wcc
