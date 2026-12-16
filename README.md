@@ -27,7 +27,7 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | Patched iBSS/iBEC 8.4.1 (12H321) from kDFU | ✅ |
 | 32-bit m1n1 + bootx → Linux 6.12.0-orchard-apple-armv7 | ✅ ~4 s after bootx |
 | Root shell over USB serial (ACM gadget) | ✅ |
-| Framebuffer console (simpledrm) | ✅ |
+| Framebuffer console (simpledrm) and direct `/dev/fb0` writes | ✅ white, noise and black seen on screen (run4) |
 | GPU SGX543MP2 (`sgx543.fw`) | ✅ microkernel up, 2 cores (run3) |
 | Touch `apple-z2` (`P105.mtprops`) | ✅ controller ready, input event (run3) |
 | Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
@@ -37,7 +37,7 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | Wi-Fi scan with `iw` + signed regulatory.db | ✅ 10 networks (run4); joining a network not tested yet |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` up, firmware build 2383 (run4) |
 | Battery and charger (PMU, HDQ) | ✅ capacity, voltage, current, temperature (run4) |
-| Backlight `apple-pmu-wled` | ✅ readable and settable (run4) |
+| Backlight `apple-pmu-wled` | ✅ dimmed and restored, seen on screen (run4) |
 | Accelerometer lis3dsh | ✅ (run4) |
 | Audio (s5l-audio) | ✅ sound card registered (run4); playback not tested |
 | NAND | untouched: flash controller disabled in the test DTB |
@@ -145,7 +145,7 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | iBSS/iBEC 8.4.1 (12H321) patchati, avviati da kDFU | ✅ |
 | m1n1 32 bit + bootx → Linux 6.12.0-orchard-apple-armv7 | ✅ in ~4 s dopo bootx |
 | Shell root su USB serial (gadget ACM) | ✅ |
-| Console su framebuffer (simpledrm) | ✅ |
+| Console su framebuffer (simpledrm) e scrittura diretta su `/dev/fb0` | ✅ bianco, rumore e nero visti sullo schermo (run4) |
 | GPU SGX543MP2 (`sgx543.fw`) | ✅ microkernel avviato, 2 core (run3) |
 | Touch `apple-z2` (`P105.mtprops`) | ✅ controller pronto, input event (run3) |
 | Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
@@ -155,7 +155,7 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | Scansione Wi-Fi con `iw` + regulatory.db firmato | ✅ 10 reti (run4); connessione a una rete non ancora provata |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` attivo, firmware build 2383 (run4) |
 | Batteria e caricatore (PMU, HDQ) | ✅ carica, tensione, corrente, temperatura (run4) |
-| Retroilluminazione `apple-pmu-wled` | ✅ leggibile e regolabile (run4) |
+| Retroilluminazione `apple-pmu-wled` | ✅ abbassata e ripristinata, verificata a vista (run4) |
 | Accelerometro lis3dsh | ✅ (run4) |
 | Audio (s5l-audio) | ✅ scheda registrata (run4); riproduzione non provata |
 | NAND | non toccata: controller disattivato nel DTB di test |

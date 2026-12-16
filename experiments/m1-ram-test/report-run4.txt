@@ -69,3 +69,7 @@ Report saved in /run/lazarus/report.txt (orchard pull --serial /run/lazarus/repo
   event0 gpio-keys: 34 events
   event1 gpio-keys-switch: 0 events
   event2 S5L8940X Capacitive TouchScreen: 1921 events
+
+== Visual check with Luke (run4, 08:05 UTC) ==
+  [OK]   fb0: white 5 s, noise 5 s, black: seen on the screen
+  [OK]   backlight 300/2047 for 3 s, restored to 1684: seen on the screen

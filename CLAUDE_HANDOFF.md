@@ -306,3 +306,6 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   - Da fare: connessione Wi-Fi reale (lazarus-wifi, password di Luke),
     riproduzione audio, prova fb a vista, interruttore laterale. BusyBox non
     ha pkill (usare kill + ps).
+  - Prova schermo ripetuta con Luke che guardava (08:05 UTC): bianco,
+    rumore, nero e calo di luminosità visti tutti. Display e backlight
+    verificati a vista.
