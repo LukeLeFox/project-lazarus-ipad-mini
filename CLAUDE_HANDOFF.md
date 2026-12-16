@@ -412,3 +412,11 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   di CONTRIBUTING.md (niente firmware, DTB estratti o dati privati). Aggiunta
   una tabella con gli stati suggeriti per devices/p107/device.toml: il
   device.toml aspettava "a cellular unit" e il nostro A1455 lo è.
+- Claude, 2026-12-16: corretti due punti segnalati in revisione: il README
+  diceva ancora "Not sent yet" (ora punta a orchard#922) e la frase "iOS was
+  never changed" era troppo assoluta. Ovunque (README, run6, bozza del
+  report, sito) ora si dice che su iOS sono state scritte solo una riga in
+  authorized_keys di root (chiave SSH, aggiunta da Luke con ssh-copy-id) e
+  la cartella temporanea /tmp/orchard-kdfu (kloader + iBSS patchato);
+  NAND e sistema iOS non modificati. Il testo della issue #922 non è ancora
+  stato corretto: serve l'ok di Luke per modificarla.

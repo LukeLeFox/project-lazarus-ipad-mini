@@ -9,7 +9,10 @@
 Work log, scripts and hardware logs for booting Linux **in RAM** on a
 first-generation iPad mini, Wi-Fi + Cellular (iPad2,7 / P107AP / Apple A5
 S5L8942X, 16 GB), running iOS 9.3.6 with the iocaste jailbreak, **without
-changing iOS or the NAND**. Everything builds on
+touching the NAND or iOS's system and data**. Only two things were written on
+iOS: one line in root's `authorized_keys` (a dedicated SSH key, added by the
+owner with `ssh-copy-id`) and the temporary folder `/tmp/orchard-kdfu`
+(kloader and the patched iBSS, copied over SSH for each kDFU entry). Everything builds on
 [OrchardLinux](https://github.com/OrchardLinux/orchard) (kernel, m1n1,
 firmware recipes, the `orchard` CLI) and Project Cascadia.
 
@@ -147,7 +150,8 @@ private keys, tokens or passwords. `.gitignore` is a whitelist.
 [`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md) (Italian)
 has the background. The contribution is one **P107 test report** (RAM boot
 and Omarchy A, with notes from the tests), drafted in
-[`docs/segnalazioni/`](docs/segnalazioni/) and checked for duplicates. Not sent yet.
+[`docs/segnalazioni/`](docs/segnalazioni/) and checked for duplicates. Opened as
+[OrchardLinux/orchard#922](https://github.com/OrchardLinux/orchard/issues/922) on 2026-12-16.
 
 ---
 
@@ -155,8 +159,11 @@ and Omarchy A, with notes from the tests), drafted in
 
 Diario di lavoro, script e log per avviare Linux **in RAM** su un iPad mini di
 prima generazione, variante Wi-Fi + Cellular (iPad2,7 / P107AP / A5
-S5L8942X, 16 GB), con iOS 9.3.6 e jailbreak iocaste, **senza modificare iOS
-né la NAND**. Il lavoro si appoggia interamente su
+S5L8942X, 16 GB), con iOS 9.3.6 e jailbreak iocaste, **senza toccare la NAND
+né il sistema e i dati di iOS**. Su iOS sono state scritte solo due cose: una
+riga in `authorized_keys` di root (una chiave SSH dedicata, aggiunta dal
+proprietario con `ssh-copy-id`) e la cartella temporanea `/tmp/orchard-kdfu`
+(kloader e l'iBSS patchato, copiati via SSH a ogni ingresso in kDFU). Il lavoro si appoggia interamente su
 [OrchardLinux](https://github.com/OrchardLinux/orchard) (kernel, m1n1,
 recipe firmware, CLI `orchard`) e su Project Cascadia.
 
@@ -266,7 +273,8 @@ chiave privata, token o password. Il `.gitignore` è una whitelist.
 mandare a quale repository di Orchard. Il contributo è un solo **report
 dei test sul P107** (boot in RAM e Omarchy A, con le note emerse), in bozza
 in [`docs/segnalazioni/`](docs/segnalazioni/), verificato contro i duplicati.
-Non ancora inviato.
+Aperto il 16/12/2026 come
+[OrchardLinux/orchard#922](https://github.com/OrchardLinux/orchard/issues/922).
 
 ---
 

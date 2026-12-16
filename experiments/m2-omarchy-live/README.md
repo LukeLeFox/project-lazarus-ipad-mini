@@ -4,14 +4,16 @@
 
 **IT** — Primo sistema completo con desktop sul P107. Omarchy A 0.6.2
 (Arch Linux ARM armv7h, labwc + Quickshell) installato con il CLI Orchard
-in un **file disco sul PC** (`--disk`), servito all'iPad via USB. iOS e
-NAND non toccati: il kernel vede la NAND ma in sola lettura (`ro=1`) e non
+in un **file disco sul PC** (`--disk`), servito all'iPad via USB. NAND e
+sistema iOS non toccati (su iOS il CLI copia solo kloader e l'iBSS in
+`/tmp/orchard-kdfu`, via SSH con la chiave già installata): il kernel vede la NAND ma in sola lettura (`ro=1`) e non
 la monta. Kernel e DTB sono quelli stock di Orchard (nessuna nostra patch).
 
 **EN** — First full desktop system on the P107. Omarchy A 0.6.2 (Arch
 Linux ARM armv7h, labwc + Quickshell) installed by the Orchard CLI into a
-**disk file on the computer** (`--disk`), served to the iPad over USB. iOS
-and the NAND untouched: the kernel sees the NAND read-only (`ro=1`) and
+**disk file on the computer** (`--disk`), served to the iPad over USB. The
+NAND and iOS's system untouched (on iOS the CLI only copies kloader and the
+iBSS into `/tmp/orchard-kdfu`, over SSH with the key already installed): the kernel sees the NAND read-only (`ro=1`) and
 does not mount it. Orchard's stock kernel and DTB (none of our patches).
 
 ## Comandi / Commands

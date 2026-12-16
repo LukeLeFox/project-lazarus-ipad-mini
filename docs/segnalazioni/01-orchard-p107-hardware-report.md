@@ -4,8 +4,10 @@
 
 Test report for `devices/p107`, following #812 and #889/#902 (which keep the
 P107 `untested` pending a cellular unit). This is a cellular unit: a real
-A1455 (iPad2,7, 16 GB, iOS 9.3.6 + iocaste). Everything below was seen on it;
-iOS was never changed.
+A1455 (iPad2,7, 16 GB, iOS 9.3.6 + iocaste). Everything below was seen on it.
+On iOS only two things were written: our SSH key in root's `authorized_keys`
+and the temporary `/tmp/orchard-kdfu` (kloader and the patched iBSS); the NAND
+and iOS's system were not changed.
 
 ## 1. Linux in RAM
 
