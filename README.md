@@ -145,10 +145,9 @@ private keys, tokens or passwords. `.gitignore` is a whitelist.
 ### Contributing upstream
 
 [`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md) (Italian)
-lists what goes to which Orchard repository. The report drafts, checked
-against upstream for duplicates, are in [`docs/segnalazioni/`](docs/segnalazioni/):
-the P107 hardware report (RAM and desktop), Wi-Fi lost after suspend, the
-P107 kernel lock and a misleading CLI message. Not sent yet.
+has the background. The contribution is one **P107 test report** (RAM boot
+and Omarchy A, with notes from the tests), drafted in
+[`docs/segnalazioni/`](docs/segnalazioni/) and checked for duplicates. Not sent yet.
 
 ---
 
@@ -264,10 +263,10 @@ chiave privata, token o password. Il `.gitignore` è una whitelist.
 ### Contribuire a Orchard
 
 [`docs/CONTRIBUIRE-A-ORCHARD.md`](docs/CONTRIBUIRE-A-ORCHARD.md) spiega cosa
-mandare a quale repository di Orchard. Le bozze delle segnalazioni,
-verificate contro i duplicati, sono in [`docs/segnalazioni/`](docs/segnalazioni/):
-report hardware P107 (RAM e desktop), Wi-Fi perso dopo la sospensione, lock
-del kernel senza P107 e un messaggio fuorviante del CLI. Non ancora inviate.
+mandare a quale repository di Orchard. Il contributo è un solo **report
+dei test sul P107** (boot in RAM e Omarchy A, con le note emerse), in bozza
+in [`docs/segnalazioni/`](docs/segnalazioni/), verificato contro i duplicati.
+Non ancora inviato.
 
 ---
 

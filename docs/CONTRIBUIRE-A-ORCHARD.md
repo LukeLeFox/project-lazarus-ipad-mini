@@ -149,5 +149,7 @@ di run4. Prima dell'invio: firmare la patch con il proprio nome reale
   wpa_supplicant 2.12 il WPA2 funziona con l'offload del firmware. Non serve
   chiedere a Orchard `feature_disable=0x2000`. La patch resta un
   miglioramento facoltativo per linux-wireless.
-- Nuove bozze: Wi-Fi perso dopo la sospensione, messaggio "iPadOS ." con
-  `--no-kloader`. Elenco aggiornato in [`segnalazioni/`](segnalazioni/README.md).
+- **Decisione di Luke**: un solo contributo, il report dei test sul P107,
+  senza segnalazioni di bug separate. Lock del kernel, Wi-Fi dopo la
+  sospensione e messaggio "iPadOS ." sono note dentro il report:
+  [`segnalazioni/`](segnalazioni/README.md).

@@ -1,26 +1,22 @@
-# Segnalazioni upstream / Upstream reports (bozze / drafts)
+# Contributo a Orchard / Contribution to Orchard (bozza / draft)
 
-Bozze pronte, **non ancora inviate**: Luke le rilegge e le invia (o dà l'ok).
-Drafts, **not sent yet**: Luke reviews and sends them (or approves).
+Un solo contributo: il **report dei test sul P107**, da aprire come issue su
+OrchardLinux/orchard (label documentation). **Non ancora inviato**: Luke lo
+rilegge e lo invia.
+One contribution only: the **P107 test report**. Not sent yet.
 
-Verifica di duplicati fatta il 16/12/2026 (gh search su OrchardLinux/*),
-aggiornata dopo run6 (desktop Omarchy A dal file disco):
+- [01-orchard-p107-hardware-report.md](01-orchard-p107-hardware-report.md):
+  Linux in RAM, Omarchy A dal file disco, e in fondo le note emerse dai
+  test (Wi-Fi dopo la sospensione, lock del kernel, messaggio del CLI,
+  documentazione A5).
 
-| # | Bozza | Dove | Stato |
-|---|---|---|---|
-| A | [01-orchard-p107-hardware-report.md](01-orchard-p107-hardware-report.md) | OrchardLinux/orchard, issue | pronta; ora include il desktop (run6). Nessun report P107 dopo #812; #902 tiene il P107 `untested` |
-| B | [02-orchard-brcmfmac-wcc.md](02-orchard-brcmfmac-wcc.md) | – | **ritirata**: era un limite del nostro initramfs, Orchard lo gestisce già |
-| C | [03-brcmfmac-sup-wpa.md](03-brcmfmac-sup-wpa.md) | linux-wireless (patch, bassa priorità) | **ridimensionata**: con il sistema completo il Wi-Fi funziona; resta un dettaglio del driver |
-| D | [04-orchard-kernel-lock-p107.md](04-orchard-kernel-lock-p107.md) | OrchardLinux/orchard, issue | pronta; lock ancora 07247fc (senza DTB P107) |
-| E | [05-orchard-p107-wifi-after-suspend.md](05-orchard-p107-wifi-after-suspend.md) | OrchardLinux/orchard, issue | **nuova** (run6); nessun duplicato (cercati suspend, s2idle, "not authorized", brcmfmac resume); #751 (j82, BLE dopo resume) e #870 (P105) sono vicine ma diverse |
-| F | [06-orchard-tools-no-kloader-message.md](06-orchard-tools-no-kloader-message.md) | OrchardLinux/tools, issue | **nuova** (run6), piccola, UX. Stesso messaggio già visto in orchard#769 (P105, chiusa come duplicato di #510, causa diversa); nessuna issue sul messaggio in sé |
-| – | m1n1 su A5 nei docs | orchard, PR docs | i docs dicono ancora che nessuna A5 l'ha avviato, ma #870/#599 (P105) e noi sì: da proporre dentro A |
+Verifica duplicati del 16/12/2026 (gh search su OrchardLinux/*): nessun
+report P107 dopo #812; #902 tiene il P107 `untested`; il lock del kernel è
+ancora 07247fc; il messaggio "iPadOS ." era già comparso in #769 (P105).
 
-Scartati / già fatti:
-- `P105.mtprops`: corretto da linux#484 (@lockekk, unito il 16/12/2026).
-- `orchard run` e kDFU: già supportato da tools#327 (0.4.17, `guide_first`),
-  ma solo con un terminale interattivo; noi lo lanciavamo in background.
-- `brcmfmac-wcc` (B): vedi sopra.
-- Rete USB lato PC senza indirizzo: NetworkManager di Ubuntu non ha creato
-  la connessione per la nuova interfaccia, mentre l'iPad offre DHCP. È del
-  PC, non di Orchard.
+Scartate (16/12/2026, decisione di Luke): le segnalazioni separate su
+`brcmfmac-wcc` (era un limite del nostro initramfs) e `sup_wpa` (con il
+sistema completo il Wi-Fi funziona). La patch resta in `patches/linux/`
+solo come documentazione del nostro test. Le altre bozze separate (lock del
+kernel, Wi-Fi dopo la sospensione, messaggio del CLI) sono diventate note
+del report. Le versioni precedenti sono nella storia git.

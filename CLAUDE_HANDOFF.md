@@ -402,3 +402,8 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
     sospensione, 06 messaggio "iPadOS .". A aggiornata con il desktop.
   - Il file disco (~3,4 GB usati) resta sul PC; `orchard launch --disk`
     lo riavvia. Nessuna modifica a iOS.
+- Claude, 2026-12-16: **Luke vuole solo contribuire con i test**, niente
+  segnalazioni di bug separate. docs/segnalazioni/ ora ha una sola bozza
+  (report test P107: RAM + Omarchy A + note su Wi-Fi dopo sospensione, lock
+  del kernel, messaggio CLI, docs A5). Rimosse le bozze 02–06 (restano
+  nella storia git). Non inviata: la invia Luke.

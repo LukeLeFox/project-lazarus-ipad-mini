@@ -24,7 +24,7 @@ orchard launch --disk --ios-key ~/.ssh/lazarus_ipad_ed25519 --wait 1200
 - CLI `orchard` 0.4.20 (6f8fc13c801b), install tools Orchard dev-20261216.0658.
 - **Non usare `--no-kloader`** con l'iPad in iOS: senza kloader non c'è
   altra via per il kDFU e il CLI dice "This iPadOS version isn't supported
-  yet / needs iPadOS ." (vedi `docs/segnalazioni/06`). Senza quell'opzione
+  yet / needs iPadOS ." (nota nel report, `docs/segnalazioni/`). Senza quell'opzione
   il CLI avvia kloader via SSH da solo (`--ios-key`).
 - Password e PIN del nuovo utente li ha scelti e digitati Luke; non sono
   registrati da nessuna parte.
@@ -100,7 +100,7 @@ hardware video decode. Avoid AV1/VP9.
    = 0): niente `wlan0`. Successo due volte (la prima ~1 s dopo un OOM).
    Rimedio: `echo 1 > /sys/bus/usb/devices/1-3/authorized` → `wlan0` torna e
    NetworkManager si ricollega. Per i test: `systemctl mask sleep.target
-   suspend.target`. Bozza: `docs/segnalazioni/05`.
+   suspend.target`. Nota nel report per Orchard (`docs/segnalazioni/`).
    Il disco via USB invece sopravvive: `orchard-disk-usb` riapre la sessione
    e rimanda le richieste in sospeso.
 2. **Rete USB lato PC senza indirizzo.** L'iPad è 172.16.42.1 e il suo
@@ -110,19 +110,16 @@ hardware video decode. Avoid AV1/VP9.
    salvato):
    `nmcli connection add type ethernet ifname <enx…> con-name orchard-usb-tmp ipv4.method auto ipv4.never-default yes save no`
    (noi abbiamo usato 172.16.42.2/24 statico, che è lo stesso indirizzo).
-3. **`--no-kloader` → messaggio fuorviante "iPadOS ."** Bozza:
-   `docs/segnalazioni/06`.
+3. **`--no-kloader` → messaggio fuorviante "iPadOS ."** Nota nel report
+   per Orchard (`docs/segnalazioni/`).
 4. **SSH solo con chiave.** `orchard-ssh.service` avvia Dropbear con `-s -g`.
    Per abilitare la password (non fatto) si può sovrascrivere `ExecStart`
    senza `-s` con un drop-in systemd.
 
-## Effetto sulle bozze / Effect on the drafts
+## Effetto sul contributo / Effect on the contribution
 
-- **B (brcmfmac-wcc) ritirata.** In Omarchy `brcmfmac_wcc` si carica da
-  solo, e `examples/hardware-check` di Orchard apre già il percorso di
-  modprobe. Il fallimento di run3 era del nostro initramfs.
-- **C (sup_wpa) ridimensionata.** Con il kernel stock il firmware
-  annuncia `4WAY_HANDSHAKE_STA_PSK` e NetworkManager + wpa_supplicant 2.12
-  si collegano in WPA2 sulla stessa rete. Il guasto di run3/run4 riguardava
-  il nostro ambiente minimo (wpa_supplicant 2.11 statico); resta solo il
-  dettaglio che il driver non azzera `sup_wpa` quando l'offload è spento.
+Un solo report di test per Orchard (`docs/segnalazioni/`), con queste note
+in fondo. Scartate le segnalazioni separate su `brcmfmac-wcc` (in Omarchy si
+carica da solo: era il nostro initramfs) e su `sup_wpa` (con il kernel stock
+e wpa_supplicant 2.12 il WPA2 funziona).
+One test report for Orchard, with these notes; no separate bug reports.
