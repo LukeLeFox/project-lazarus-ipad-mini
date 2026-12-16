@@ -26,6 +26,12 @@ argomento per pull request (vedi `CONTRIBUTING.md` di Orchard):
 
 ## Contributi concreti da questo lavoro
 
+> **Aggiornamento 16/12/2026.** Verifica dei duplicati fatta: il punto 2
+> (`P105.mtprops`) è già corretto da linux#484; il punto 3 è superato da
+> tools#327 (dalla 0.4.17 `orchard run` entra in kDFU da solo, ma solo con un
+> terminale interattivo). Le bozze pronte da inviare sono in
+> [`segnalazioni/`](segnalazioni/).
+
 ### 1. Report: la rotta m1n1 funziona su A5 (P107), entrando da kDFU con iOS 9.3.6 + iocaste
 
 La doc Orchard (`docs/platforms/apple-armv7.md`, `docs/bring-up/armv7-m1n1.md`)
