@@ -105,3 +105,32 @@ evento di input, senza test di tocco), Wi-Fi (`wlan0` presente, firmware
 6.25.65.182, senza scansione né associazione), USB serial. Per segnare
 `working` in `device.toml` serve la prova d'uso: tocchi letti da
 `/dev/input/event2`, scansione Wi-Fi con `iw`, rendering GPU.
+
+### 7. Kernel: WPA2 non si completa sul BCM4334 del P107 (patch pronta)
+
+Sintomo (run4): `wpa_supplicant` si associa all'access point, ma dopo 10 s
+si disconnette da solo (`reason=3`, `locally_generated=1`); lo stato resta
+`ASSOCIATED`, nessun frame EAPOL arriva all'host.
+
+Causa, in due parti:
+1. il firmware espone `sup_wpa`, quindi brcmfmac annuncia l'offload del
+   4-way handshake (`NL80211_EXT_FEATURE_4WAY_HANDSHAKE_STA_PSK`) e
+   `wpa_supplicant` 2.11 lo usa; con questo firmware Apple (6.25.65.182)
+   l'offload è inaffidabile (riuscito una volta su molte);
+2. senza offload (`brcmfmac.feature_disable=0x2000`, bit 13 = FWSUP) il
+   firmware ha comunque `sup_wpa=1` di default e consuma i frame EAPOL:
+   brcmfmac imposta `sup_wpa=1` per l'offload ma non lo rimette mai a 0.
+
+Patch: [`patches/linux/0001-brcmfmac-…`](../patches/linux/) legge `sup_wpa`
+quando non c'è offload e lo spegne. Con patch + `feature_disable=0x2000`:
+log `firmware supplicant was on (1), disabling`, 8 frame EAPOL, `COMPLETED`,
+DHCP, internet, ~31 Mbit/s in download.
+
+Dove mandarla: la correzione è generica per brcmfmac, quindi la strada giusta
+è la mailing list linux-wireless (vedi `scripts/get_maintainer.pl` nel
+kernel e `Documentation/process/submitting-patches.rst`), poi il branch armv7
+di OrchardLinux/linux. Per il P107 serve anche che Orchard passi
+`feature_disable=0x2000` a brcmfmac (o che il driver eviti l'offload con
+questo firmware): da proporre come issue su OrchardLinux/orchard con i log
+di run4. Prima dell'invio: firmare la patch con il proprio nome reale
+(`Signed-off-by`), come richiesto dal kernel.

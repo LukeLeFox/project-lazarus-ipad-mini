@@ -1,0 +1,39 @@
+From: Project Lazarus <noreply@users.noreply.github.com>
+Subject: [PATCH] wifi: brcmfmac: turn off the firmware supplicant when the host
+ does the 4-way handshake
+
+The BCM4334/3 firmware of the iPad mini 1 (P107, 6.25.65.182) starts
+with "sup_wpa" set to 1. brcmfmac sets "sup_wpa" to 1 when it offloads the
+handshake, but never sets it to 0 otherwise. With the firmware supplicant
+on and no PMK, the firmware consumes the EAPOL frames: the host supplicant
+never sees message 1/4 and drops the association after 10 s (reason 3).
+
+Read "sup_wpa" when no offload is used and turn it off if it is on.
+Tested on P107 with brcmfmac.feature_disable=0x2000 (no FWSUP): WPA2-PSK
+reaches COMPLETED, DHCP and internet work.
+
+---
+diff --git a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+index 4893b17a1..7916097b2 100644
+--- a/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
++++ b/drivers/net/wireless/broadcom/brcm80211/brcmfmac/cfg80211.c
+@@ -2485,6 +2485,19 @@ brcmf_cfg80211_connect(struct wiphy *wiphy, struct net_device *ndev,
+ 			bphy_err(drvr, "failed to enable fw supplicant\n");
+ 			goto done;
+ 		}
++	} else {
++		/* Some firmware (e.g. Apple builds of BCM4334) start with the
++		 * firmware supplicant enabled: it then consumes the EAPOL
++		 * frames meant for the host supplicant. Turn it off.
++		 */
++		s32 sup_wpa = -1;
++
++		brcmf_fil_iovar_int_get(ifp, "sup_wpa", &sup_wpa);
++		if (sup_wpa > 0) {
++			brcmf_info("firmware supplicant was on (%d), disabling\n",
++				   sup_wpa);
++			brcmf_fil_iovar_int_set(ifp, "sup_wpa", 0);
++		}
+ 	}
+ 
+ 	if (profile->use_fwsup == BRCMF_PROFILE_FWSUP_PSK)

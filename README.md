@@ -34,7 +34,8 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | SSH over USB network (NCM, key only) | ✅ (run4) |
 | Touch events | ✅ 1921 events read from the touchscreen (run4) |
 | Buttons (volume, home) | ✅ `gpio-keys` events (run4); side switch not verified |
-| Wi-Fi scan with `iw` + signed regulatory.db | ✅ 10 networks (run4); joining a network not tested yet |
+| Wi-Fi scan with `iw` + signed regulatory.db | ✅ 10 networks (run4) |
+| Wi-Fi WPA2 join, DHCP, internet | ✅ ~31 Mbit/s down, after a brcmfmac fix ([`patches/linux/`](patches/linux/), run4) |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` up, firmware build 2383 (run4) |
 | Battery and charger (PMU, HDQ) | ✅ capacity, voltage, current, temperature (run4) |
 | Backlight `apple-pmu-wled` | ✅ dimmed and restored, seen on screen (run4) |
@@ -76,6 +77,7 @@ sources/orchard/kernel/build p107 --kernel-tree sources/linux-armv7 --output bui
 ./scripts/make-p107-nonand-dtb.sh                # test DTB, NAND disabled
 orchard fw build p107 --chain iboot --data sources/orchard --out build/p107-fw          # ibss.raw
 orchard fw build p107 --type peripheral --data sources/orchard --out build/p107-fwp     # Wi-Fi, BT, touch, GPU
+./scripts/build-p107-brcmfmac-fix.sh            # brcmfmac with the WPA2 fix
 OMA_RECOVERY_TOOLS_WORK=$PWD/build/ram-tools-arm \
   sources/orchard/boot/initramfs/recovery/build-tools --arch arm                        # static dropbear, iw, wpa
 ./scripts/build-p107-initramfs.sh                # BusyBox armhf
@@ -113,6 +115,7 @@ private keys, tokens or passwords. `.gitignore` is a whitelist.
 - `docs/`: boot chain study, independent reviews, upstream contribution guide.
 - `scripts/`: preservation (backup, SHSH), source fetch, DTB and initramfs builds; `scripts/initramfs/` holds the RAM init, `lazarus-test`, `lazarus-wifi`.
 - `experiments/`: hardware test logs.
+- `patches/linux/`: kernel patches found during the tests (brcmfmac WPA2 fix).
 
 ### Contributing upstream
 
@@ -152,7 +155,8 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | SSH su rete USB (NCM, solo chiave) | ✅ (run4) |
 | Eventi touch | ✅ 1921 eventi letti dal touchscreen (run4) |
 | Tasti (volume, home) | ✅ eventi `gpio-keys` (run4); interruttore laterale non verificato |
-| Scansione Wi-Fi con `iw` + regulatory.db firmato | ✅ 10 reti (run4); connessione a una rete non ancora provata |
+| Scansione Wi-Fi con `iw` + regulatory.db firmato | ✅ 10 reti (run4) |
+| Connessione Wi-Fi WPA2, DHCP, internet | ✅ ~31 Mbit/s in download, dopo una correzione a brcmfmac ([`patches/linux/`](patches/linux/), run4) |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` attivo, firmware build 2383 (run4) |
 | Batteria e caricatore (PMU, HDQ) | ✅ carica, tensione, corrente, temperatura (run4) |
 | Retroilluminazione `apple-pmu-wled` | ✅ abbassata e ripristinata, verificata a vista (run4) |
@@ -203,6 +207,7 @@ chiave privata, token o password. Il `.gitignore` è una whitelist.
 - `docs/`: studio della boot chain, revisioni indipendenti, guida al contributo upstream.
 - `scripts/`: preservazione (backup, SHSH), fetch sorgenti, build di DTB e initramfs; `scripts/initramfs/` contiene init, `lazarus-test`, `lazarus-wifi`.
 - `experiments/`: log dei test su hardware.
+- `patches/linux/`: patch del kernel nate dai test (correzione WPA2 di brcmfmac).
 
 ### Contribuire a Orchard
 

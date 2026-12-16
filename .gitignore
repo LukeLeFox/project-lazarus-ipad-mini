@@ -10,6 +10,7 @@
 !/docs/
 !/scripts/
 !/experiments/
+!/patches/
 
 /scripts/__pycache__/
 *.pyc

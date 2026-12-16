@@ -5,6 +5,7 @@
 #   build/p107-fwp/lib/firmware        orchard fw build p107 --type peripheral
 #   build/p107-kernel/lib/modules      sources/orchard/kernel/build p107 ...
 #   build/ram-tools-arm/bin            sources/orchard/boot/initramfs/recovery/build-tools --arch arm
+#   build/p107-wifi-fix/brcmfmac.ko    ./scripts/build-p107-brcmfmac-fix.sh (WPA2 fix)
 #   wireless-regdb (Debian bookworm, signed regulatory.db), fetched here
 #   LAZARUS_SSH_PUBKEY (default ~/.ssh/lazarus_ipad_ed25519.pub): the one key
 #     Dropbear accepts. A public key only; nothing secret goes in the image.
@@ -14,7 +15,8 @@ cd "$(dirname "$0")/.."
 out=build/p107-initramfs-full
 pub=${LAZARUS_SSH_PUBKEY:-$HOME/.ssh/lazarus_ipad_ed25519.pub}
 for need in build/p107-initramfs/deb/busybox build/p107-fwp/lib/firmware \
-            build/p107-kernel/lib/modules build/ram-tools-arm/bin "$pub"; do
+            build/p107-kernel/lib/modules build/ram-tools-arm/bin \
+            build/p107-wifi-fix/brcmfmac.ko "$pub"; do
     [[ -e $need ]] || { echo "Manca $need" >&2; exit 1; }
 done
 rm -rf "$out"; mkdir -p "$out/regdb"
@@ -37,6 +39,9 @@ python3 -I - "$out" "$pub" <<'PY'
 import gzip, io, os, sys
 out, pub = sys.argv[1], sys.argv[2]
 MODULES = ["apple-z2", "brcmfmac", "hci_uart"]   # loaded by init, in order
+# brcmfmac: no firmware 4-way handshake offload (FWSUP, bit 13); with the
+# patched module the host supplicant gets the EAPOL frames.
+MODULE_ARGS = {"brcmfmac": "feature_disable=0x2000"}
 EXTRA = ["brcmfmac-wcc"]                          # requested by brcmfmac itself
 TOOLS = {  # Orchard's ram-tools.toml paths
     "dropbear": "usr/sbin/dropbear", "dropbearkey": "usr/bin/dropbearkey",
@@ -64,6 +69,7 @@ f("init", rd("scripts/initramfs/init"), 0o100755)
 f("usr/bin/lazarus-test", rd("scripts/initramfs/lazarus-test"), 0o100755)
 f("usr/bin/lazarus-wifi", rd("scripts/initramfs/lazarus-wifi"), 0o100755)
 f("usr/share/udhcpc/default.script", rd("scripts/initramfs/udhcpc.script"), 0o100755)
+f("etc/udhcpc/default.script", rd("scripts/initramfs/udhcpc.script"), 0o100755)  # Debian BusyBox default
 for name, path in TOOLS.items():
     f(path, rd(f"{out}/tools/{name}"), 0o100755)
 f("etc/hostname", b"lazarus-p107\n")
@@ -71,7 +77,7 @@ f("etc/passwd", b"root:x:0:0:root:/root:/bin/sh\n")
 f("etc/group", b"root:x:0:\n")
 f("etc/shadow", b"root:*:0:0:99999:7:::\n", 0o100600)
 f("etc/shells", b"/bin/sh\n")
-f("etc/lazarus/modules", ("\n".join(MODULES) + "\n").encode())
+f("etc/lazarus/modules", "".join(f"{m} {MODULE_ARGS.get(m, '')}".rstrip() + "\n" for m in MODULES).encode())
 f("etc/motd", b"Project Lazarus - P107 full RAM test. Nothing here touches the NAND.\n"
               b"  lazarus-test        report of every peripheral\n"
               b"  lazarus-wifi SSID   join a network (passphrase asked, RAM only)\n"
@@ -108,7 +114,9 @@ for m in MODULES + EXTRA:
     add(hits[0])
 for n in sorted(os.listdir(mdir)):
     if n.startswith("modules."): f(f"lib/modules/{rel}/{n}", rd(f"{mdir}/{n}"))
-for p in sorted(want): f(f"lib/modules/{rel}/{p}", rd(f"{mdir}/{p}"))
+PATCHED = {"brcmfmac.ko": "build/p107-wifi-fix/brcmfmac.ko"}
+for p in sorted(want):
+    f(f"lib/modules/{rel}/{p}", rd(PATCHED.get(os.path.basename(p), f"{mdir}/{p}")))
 print("moduli:", " ".join(sorted(os.path.basename(p) for p in want)))
 
 buf = io.BytesIO()

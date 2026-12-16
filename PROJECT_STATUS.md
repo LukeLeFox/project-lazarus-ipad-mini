@@ -151,5 +151,6 @@ questa immagine: stasera, con ok di Luke. Solo RAM, NAND disattivata.
 
 Immagine full in RAM: SSH su rete USB, schermo, GPU, touch (eventi reali),
 tasti, Wi-Fi (scan), Bluetooth, batteria, backlight, accelerometro e audio
-riconosciuti. Restano: connessione Wi-Fi, riproduzione audio, interruttore
-laterale. Report in experiments/m1-ram-test/report-run4.txt.
+riconosciuti. Wi-Fi WPA2 con internet funzionante dopo una patch a brcmfmac
+(patches/linux/). Restano: riproduzione audio, interruttore laterale, boot a
+freddo con l'immagine corretta (run5). Report in experiments/m1-ram-test/report-run4.txt.

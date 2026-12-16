@@ -309,3 +309,31 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   - Prova schermo ripetuta con Luke che guardava (08:05 UTC): bianco,
     rumore, nero e calo di luminosità visti tutti. Display e backlight
     verificati a vista.
+- Claude, 2026-12-16 mattina: **Wi-Fi WPA2 risolto in RAM (run4)**. Luke ha
+  creato un SSID solo WPA2 di test; IP ottenuto ma niente navigazione.
+  Diagnosi: associazione OK, poi `reason=3 locally_generated` dopo 10 s,
+  0 frame EAPOL all'host. Due cause: (1) brcmfmac annuncia l'offload del
+  4-way (FWSUP), wpa_supplicant 2.11 lo usa e il firmware Apple lo fa male;
+  (2) senza offload il firmware ha `sup_wpa=1` di default e consuma
+  l'EAPOL, brcmfmac non lo spegne mai. Il MAC segnaposto 02:00:00:00:00:00
+  non era la causa (sostituito comunque con 02:4c:5a:00:01:01).
+  - Patch kernel `patches/linux/0001-brcmfmac-…` (spegne sup_wpa senza
+    offload), modulo da `scripts/build-p107-brcmfmac-fix.sh` (container
+    toolchain Orchard, LOCALVERSION=-orchard-apple-armv7, vermagic
+    verificata), sha256 549a8a33…. Caricato a caldo con
+    `feature_disable=0x2000`: dmesg "firmware supplicant was on (1),
+    disabling", 8 EAPOL, COMPLETED, stabile.
+  - Secondo bug, mio: la BusyBox Debian cerca lo script DHCP in
+    /etc/udhcpc/default.script, non in /usr/share/udhcpc: il lease arrivava
+    ma non veniva applicato. Corretto (entrambi i percorsi + `-s` esplicito).
+  - Risultato: gateway 3,7 ms, internet 10 ms, DNS, HTTP/HTTPS, 20 MB in
+    5,1 s (~31 Mbit/s), segnale -45 dBm, 72 Mbit/s di link su 2,4 GHz.
+  - Ricaricare brcmfmac a caldo lascia il chip USB senza configurazione:
+    serve `echo 0/1 > /sys/bus/usb/devices/usb1/authorized` (controller
+    host interno; il gadget dwc2 verso il PC non cade).
+  - Immagine full aggiornata (sha256 7e574a6f…, riproducibile): modulo
+    patchato, `brcmfmac feature_disable=0x2000` in /etc/lazarus/modules,
+    script DHCP nel percorso giusto, MAC locale in lazarus-wifi. **Non
+    ancora provata da un boot a freddo** (run5).
+  - Contributo upstream: docs/CONTRIBUIRE-A-ORCHARD.md punto 7
+    (linux-wireless + issue Orchard per feature_disable).

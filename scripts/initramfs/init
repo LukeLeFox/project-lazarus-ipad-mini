@@ -20,9 +20,12 @@ say() { echo "lazarus: $*" | tee -a "$log"; }
 # Modules: the kernel may ask for vendor modules (brcmfmac-wcc) while they
 # probe, so its modprobe path is open only during this window.
 echo /bin/modprobe > /proc/sys/kernel/modprobe
-for m in $(cat /etc/lazarus/modules); do
-    if modprobe "$m" >>"$log" 2>&1; then say "module $m loaded"; else say "module $m FAILED"; fi
-done
+# One module per line, optional arguments after the name.
+while read -r m args; do
+    [ -n "$m" ] || continue
+    # shellcheck disable=SC2086
+    if modprobe "$m" $args >>"$log" 2>&1; then say "module $m loaded $args"; else say "module $m FAILED"; fi
+done < /etc/lazarus/modules
 sleep 6
 echo /bin/false > /proc/sys/kernel/modprobe
 

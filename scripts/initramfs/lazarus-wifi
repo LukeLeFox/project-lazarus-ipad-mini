@@ -8,9 +8,13 @@ conf=/run/lazarus/wpa.conf
 umask 077
 printf 'ctrl_interface=/run/wpa_supplicant\nnetwork={\n ssid="%s"\n psk="%s"\n}\n' "$ssid" "$psk" > "$conf"
 unset psk
+# The chip has no MAC of its own here (Apple keeps it outside the firmware):
+# brcmfmac shows 02:00:00:00:00:00. Use a fixed, locally administered one.
+ip link set wlan0 down
+ip link set wlan0 address 02:4c:5a:00:01:01
 ip link set wlan0 up
 wpa_supplicant -B -i wlan0 -c "$conf" -P /run/lazarus/wpa.pid
-for i in $(seq 1 20); do wpa_cli -p /run/wpa_supplicant -i wlan0 status 2>/dev/null | grep -q 'wpa_state=COMPLETED' && break; sleep 1; done
+for i in $(seq 1 30); do wpa_cli -p /run/wpa_supplicant -i wlan0 status 2>/dev/null | grep -q 'wpa_state=COMPLETED' && break; sleep 1; done
 wpa_cli -p /run/wpa_supplicant -i wlan0 status | grep -E 'wpa_state|ssid=|freq'
-udhcpc -i wlan0 -n -q -t 10 && ip addr show wlan0
+udhcpc -i wlan0 -n -q -t 10 -s /usr/share/udhcpc/default.script && ip addr show wlan0 && ip route
 ping -c 3 -W 2 1.1.1.1 || true
