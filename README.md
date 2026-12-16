@@ -13,7 +13,7 @@ changing iOS or the NAND**. Everything builds on
 [OrchardLinux](https://github.com/OrchardLinux/orchard) (kernel, m1n1,
 firmware recipes, the `orchard` CLI) and Project Cascadia.
 
-> Status 2026-12-15: **Linux 6.12 runs in RAM on the P107.** Entry through
+> Status 2026-12-16: **Linux 6.12 runs in RAM on the P107, with display, GPU, touch, buttons, Wi-Fi, Bluetooth, battery, sensors and SSH over USB working.** Entry through
 > kDFU (kloader on iOS 9.3.6 + iocaste), then patched iBSS/iBEC 8.4.1 →
 > m1n1 → Linux. As far as Orchard's documentation says, this is the first
 > time the m1n1 route has run on an A5 board.
@@ -31,11 +31,19 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | GPU SGX543MP2 (`sgx543.fw`) | ✅ microkernel up, 2 cores (run3) |
 | Touch `apple-z2` (`P105.mtprops`) | ✅ controller ready, input event (run3) |
 | Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
-| Bluetooth, battery, backlight, accelerometer, buttons, Wi-Fi scan/join, SSH over USB | 🧪 "full" image ready, test pending |
+| SSH over USB network (NCM, key only) | ✅ (run4) |
+| Touch events | ✅ 1921 events read from the touchscreen (run4) |
+| Buttons (volume, home) | ✅ `gpio-keys` events (run4); side switch not verified |
+| Wi-Fi scan with `iw` + signed regulatory.db | ✅ 10 networks (run4); joining a network not tested yet |
+| Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` up, firmware build 2383 (run4) |
+| Battery and charger (PMU, HDQ) | ✅ capacity, voltage, current, temperature (run4) |
+| Backlight `apple-pmu-wled` | ✅ readable and settable (run4) |
+| Accelerometer lis3dsh | ✅ (run4) |
+| Audio (s5l-audio) | ✅ sound card registered (run4); playback not tested |
 | NAND | untouched: flash controller disabled in the test DTB |
 
 Logs: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
-(`run2` = first boot, `run3` = boot with firmware).
+(`run2` = first boot, `run3` = boot with firmware, `run4` = full image, `report-run4.txt`).
 
 ### RAM images
 
@@ -123,7 +131,7 @@ né la NAND**. Il lavoro si appoggia interamente su
 [OrchardLinux](https://github.com/OrchardLinux/orchard) (kernel, m1n1,
 recipe firmware, CLI `orchard`) e su Project Cascadia.
 
-> Stato al 15/12/2026: **Linux 6.12 gira in RAM sul P107**, entrando da kDFU
+> Stato al 16/12/2026: **Linux 6.12 gira in RAM sul P107, con schermo, GPU, touch, tasti, Wi-Fi, Bluetooth, batteria, sensori e SSH via USB funzionanti**, entrando da kDFU
 > (kloader da iOS 9.3.6 + iocaste) e poi iBSS/iBEC 8.4.1 patchati → m1n1 →
 > Linux. Per quanto risulta dalla documentazione Orchard, è la prima volta che
 > la rotta m1n1 gira su una scheda A5.
@@ -141,11 +149,19 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | GPU SGX543MP2 (`sgx543.fw`) | ✅ microkernel avviato, 2 core (run3) |
 | Touch `apple-z2` (`P105.mtprops`) | ✅ controller pronto, input event (run3) |
 | Wi-Fi BCM4334 (`brcmfmac` + `brcmfmac-wcc`) | ✅ `wlan0` (run3) |
-| Bluetooth, batteria, retroilluminazione, accelerometro, tasti, scansione/connessione Wi-Fi, SSH via USB | 🧪 immagine "full" pronta, test da fare |
+| SSH su rete USB (NCM, solo chiave) | ✅ (run4) |
+| Eventi touch | ✅ 1921 eventi letti dal touchscreen (run4) |
+| Tasti (volume, home) | ✅ eventi `gpio-keys` (run4); interruttore laterale non verificato |
+| Scansione Wi-Fi con `iw` + regulatory.db firmato | ✅ 10 reti (run4); connessione a una rete non ancora provata |
+| Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` attivo, firmware build 2383 (run4) |
+| Batteria e caricatore (PMU, HDQ) | ✅ carica, tensione, corrente, temperatura (run4) |
+| Retroilluminazione `apple-pmu-wled` | ✅ leggibile e regolabile (run4) |
+| Accelerometro lis3dsh | ✅ (run4) |
+| Audio (s5l-audio) | ✅ scheda registrata (run4); riproduzione non provata |
 | NAND | non toccata: controller disattivato nel DTB di test |
 
 Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
-(`run2` = primo boot, `run3` = boot con firmware).
+(`run2` = primo boot, `run3` = boot con firmware, `run4` = immagine full, `report-run4.txt`).
 
 ### Immagini RAM
 

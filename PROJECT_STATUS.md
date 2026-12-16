@@ -146,3 +146,10 @@ Pronta l'immagine **full** (`scripts/build-p107-initramfs-full.sh`,
 sha256 26acd0d2…): Bluetooth, regulatory.db, iw/wpa_supplicant, Dropbear
 su rete USB (solo chiave), `lazarus-test` per il test completo. Run4 con
 questa immagine: stasera, con ok di Luke. Solo RAM, NAND disattivata.
+
+## Run4 – test completo (2026-12-16)
+
+Immagine full in RAM: SSH su rete USB, schermo, GPU, touch (eventi reali),
+tasti, Wi-Fi (scan), Bluetooth, batteria, backlight, accelerometro e audio
+riconosciuti. Restano: connessione Wi-Fi, riproduzione audio, interruttore
+laterale. Report in experiments/m1-ram-test/report-run4.txt.

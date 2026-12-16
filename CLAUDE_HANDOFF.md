@@ -286,3 +286,23 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
     `--initramfs build/p107-initramfs-full/initramfs.cpio.gz`. Note: il gadget
     ora ha anche NCM, quindi sull'host comparirà un'interfaccia di rete in
     più; assegnarle 10.77.0.1/24 (NetworkManager potrebbe tentare DHCP).
+- Claude, 2026-12-16: **run4 (immagine full 26acd0d2) riuscito**, ok di Luke
+  ("ripartiamo"). kloader e ibss.bin copiati via SSH su USB, hash verificati
+  su iOS (8f838261 / 32826e55); Linux in RAM in 49,3 s. Log in
+  experiments/m1-ram-test/ (run4.log, dmesg-run4.txt, report-run4.txt; MAC
+  oscurati, scansione identificativi pulita).
+  - Host: interfaccia cdc_ncm enx024c5a000001, profilo NetworkManager
+    temporaneo `lazarus-usb` (save no) 10.77.0.1/24. Ping 1,7 ms; SSH
+    Dropbear con chiave, known_hosts temporaneo nello scratchpad.
+  - OK: NAND assente (solo mtd0 adt), fb0 768x1024x32, SGX up, backlight
+    apple-pmu-wled 1684/2047, batteria 95% in carica 4,25 V, accelerometro
+    lis3dsh, Wi-Fi scan 10 reti con regdb (country 00), Bluetooth hci0
+    BCM4334B0 build 2383, audio s5l-audio "iPad mini 1 speakers", nessun
+    errore kernel.
+  - Interattivo con Luke: touch 1921 eventi su event2, tasti 34 eventi su
+    gpio-keys, gpio-keys-switch 0 eventi (non verificato).
+  - Luke ha visto solo la console tty: la prova fb (bianco/rumore) è girata
+    prima che guardasse; da ripetere guardando lo schermo.
+  - Da fare: connessione Wi-Fi reale (lazarus-wifi, password di Luke),
+    riproduzione audio, prova fb a vista, interruttore laterale. BusyBox non
+    ha pkill (usare kill + ps).
