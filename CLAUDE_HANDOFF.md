@@ -418,5 +418,5 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
   report, sito) ora si dice che su iOS sono state scritte solo una riga in
   authorized_keys di root (chiave SSH, aggiunta da Luke con ssh-copy-id) e
   la cartella temporanea /tmp/orchard-kdfu (kloader + iBSS patchato);
-  NAND e sistema iOS non modificati. Il testo della issue #922 non è ancora
-  stato corretto: serve l'ok di Luke per modificarla.
+  NAND e sistema iOS non modificati. Con l'ok di Luke corretto anche il
+  testo della issue #922 (solo quella frase).
