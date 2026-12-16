@@ -337,3 +337,22 @@ autorizzazione esplicita di Luke. Non condividere backup, pairing record o segre
     ancora provata da un boot a freddo** (run5).
   - Contributo upstream: docs/CONTRIBUIRE-A-ORCHARD.md punto 7
     (linux-wireless + issue Orchard per feature_disable).
+- Claude, 2026-12-16: **run5 riuscito, boot a freddo con l'immagine full
+  corretta** (7e574a6f). Riavvio iPad in iOS con `reboot` da Linux (iOS e
+  SSH tornano in ~2 min, jailbreak attivo), kloader/iBSS con hash
+  verificati, Linux in RAM in 49 s. brcmfmac patchato caricato da init con
+  feature_disable=0x2000; lazarus-test --quick tutto OK.
+  - Luke ha lanciato lazarus-wifi su una rete 5 GHz in modalità mista
+    WPA2/WPA3: COMPLETED con **key_mgmt=WPA2-PSK** (non SAE: lo script non
+    configura SAE), CCMP, -42 dBm, tx 135 Mbit/s, DHCP, ping internet
+    ~10 ms. Anche il 5 GHz funziona senza clm_blob.
+  - Privacy: Luke ha visto la password Wi-Fi stampata sul suo terminale in un
+    tentativo precedente. Verificato senza mostrarla: 0 occorrenze nei file
+    del progetto, nella storia git del progetto e del sito, nello
+    scratchpad. wpa.conf e i log di debug restano solo nella RAM
+    dell'iPad e non vengono mai copiati. Nei log pubblicati sono omessi
+    nomi delle reti, BSSID, MAC e IP della LAN. **Non riportare mai nomi
+    di rete, password, BSSID o IP della LAN nei documenti.**
+  - Prossimi: WPA3-SAE vero (lazarus-wifi con key_mgmt SAE + ieee80211w;
+    il driver offre SAE offload solo con FWSUP, qui disattivato: da
+    studiare), audio, interruttore laterale, invio upstream della patch.

@@ -1,0 +1,13 @@
+[18.401s] iPad mini 1 (Global) at 3-3.4
+[18.409s] Starting m1n1 by the ibss route
+08:28:39.144 ibss: Preparing m1n1
+08:28:55.229 ibss: Preparing the patched iBoot
+08:28:55.234 ibss: Sending the patched iBEC to the iBSS (kDFU)
+08:28:57.232 ibss: Waiting for the patched iBEC
+08:28:58.224 ibss: Sending the device tree
+08:28:58.230 ibss: Sending m1n1
+08:28:58.605 ibss: Starting m1n1
+[37.872s] Waiting for Linux
+Linux is running in RAM on p107 at 3-3.4, by the ibss route
+Total: 49.0 s; device work: 30.6 s
+EXIT 0

@@ -36,6 +36,7 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | Buttons (volume, home) | ✅ `gpio-keys` events (run4); side switch not verified |
 | Wi-Fi scan with `iw` + signed regulatory.db | ✅ 10 networks (run4) |
 | Wi-Fi WPA2 join, DHCP, internet | ✅ ~31 Mbit/s down, after a brcmfmac fix ([`patches/linux/`](patches/linux/), run4) |
+| Same from a cold boot, 2.4 and 5 GHz | ✅ run5: WPA2-PSK on 5 GHz (WPA2/WPA3 transition network), -42 dBm; WPA3-SAE not tested yet |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` up, firmware build 2383 (run4) |
 | Battery and charger (PMU, HDQ) | ✅ capacity, voltage, current, temperature (run4) |
 | Backlight `apple-pmu-wled` | ✅ dimmed and restored, seen on screen (run4) |
@@ -44,7 +45,7 @@ firmware recipes, the `orchard` CLI) and Project Cascadia.
 | NAND | untouched: flash controller disabled in the test DTB |
 
 Logs: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
-(`run2` = first boot, `run3` = boot with firmware, `run4` = full image, `report-run4.txt`).
+(`run2` = first boot, `run3` = boot with firmware, `run4` = full image, `run5` = cold boot with the Wi-Fi fix).
 
 ### RAM images
 
@@ -157,6 +158,7 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | Tasti (volume, home) | ✅ eventi `gpio-keys` (run4); interruttore laterale non verificato |
 | Scansione Wi-Fi con `iw` + regulatory.db firmato | ✅ 10 reti (run4) |
 | Connessione Wi-Fi WPA2, DHCP, internet | ✅ ~31 Mbit/s in download, dopo una correzione a brcmfmac ([`patches/linux/`](patches/linux/), run4) |
+| Lo stesso da boot a freddo, 2,4 e 5 GHz | ✅ run5: WPA2-PSK a 5 GHz (rete mista WPA2/WPA3), -42 dBm; WPA3-SAE non ancora provato |
 | Bluetooth BCM4334B0 (`hci_uart`) | ✅ `hci0` attivo, firmware build 2383 (run4) |
 | Batteria e caricatore (PMU, HDQ) | ✅ carica, tensione, corrente, temperatura (run4) |
 | Retroilluminazione `apple-pmu-wled` | ✅ abbassata e ripristinata, verificata a vista (run4) |
@@ -165,7 +167,7 @@ recipe firmware, CLI `orchard`) e su Project Cascadia.
 | NAND | non toccata: controller disattivato nel DTB di test |
 
 Log: [`experiments/m1-ram-test/`](experiments/m1-ram-test/)
-(`run2` = primo boot, `run3` = boot con firmware, `run4` = immagine full, `report-run4.txt`).
+(`run2` = primo boot, `run3` = boot con firmware, `run4` = immagine full, `run5` = boot a freddo con la correzione Wi-Fi).
 
 ### Immagini RAM
 

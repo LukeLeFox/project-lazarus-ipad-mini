@@ -152,5 +152,5 @@ questa immagine: stasera, con ok di Luke. Solo RAM, NAND disattivata.
 Immagine full in RAM: SSH su rete USB, schermo, GPU, touch (eventi reali),
 tasti, Wi-Fi (scan), Bluetooth, batteria, backlight, accelerometro e audio
 riconosciuti. Wi-Fi WPA2 con internet funzionante dopo una patch a brcmfmac
-(patches/linux/). Restano: riproduzione audio, interruttore laterale, boot a
-freddo con l'immagine corretta (run5). Report in experiments/m1-ram-test/report-run4.txt.
+(patches/linux/). Run5 (boot a freddo, immagine 7e574a6f): Wi-Fi WPA2 a 5 GHz con internet.
+Restano: WPA3-SAE, riproduzione audio, interruttore laterale. Report in experiments/m1-ram-test/report-run4.txt.
