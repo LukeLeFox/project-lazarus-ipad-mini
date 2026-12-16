@@ -1,0 +1,105 @@
+# lazarus-measure: minimal-edge-riposo
+date: 2026-12-16T13:34:41Z  uptime_s: 1590.29  load: 0.85 0.99 1.02
+session: minimal
+kernel: 6.12.0-orchard-apple-armv7
+
+## boot
+Startup finished in 12.584s (kernel) + 2min 44.366s (userspace) = 2min 56.951s 
+graphical.target reached after 2min 44.365s in userspace.
+
+## meminfo (MB)
+MemTotal:        474.0
+MemFree:          64.9
+MemAvailable:    242.5
+Buffers:          12.0
+Cached:          236.5
+SwapTotal:       948.0
+SwapFree:        925.6
+AnonPages:        78.6
+Mapped:           69.4
+Shmem:            47.9
+Slab:             37.8
+KernelStack:       1.6
+PageTables:        2.4
+
+## zram
+zram0 data 21.6 MB, compressed 7.1 MB, in RAM 15.3 MB
+
+## PSI (avg10 avg60 avg300)
+cpu     some  0.00 0.00 0.63
+cpu     full  0.00 0.00 0.00
+memory  some  0.00 0.00 0.00
+memory  full  0.00 0.00 0.00
+io      some  0.00 0.00 0.26
+io      full  0.00 0.00 0.09
+
+## vmstat 1 s x 5 (si/so swap in/out KB/s, bi/bo disk KB/s)
+ r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st gu
+ 0  0  22976  67072  12304 261900   14   53   552   245  370  887  9  5 86  1  0  0
+ 0  0  22976  67032  12304 261924    0    0     0     0   32  111  0  2 99  0  0  0
+ 0  0  22976  67032  12304 261924    0    0     0     0   35   82  0  1 99  0  0  0
+ 0  0  22976  67032  12304 261924    0    0     0     0   28   79  0  0 100 0  0  0
+ 0  0  22976  66936  12304 261924    0    0     0     0   38   87  0  0 100 0  0  0
+
+## processes by RSS (MB), top 25
+   49.1  tablet   labwc
+   33.6  root     orchard-disk-us
+   16.4  tablet   wvkbd-mobintl-v
+   15.7  tablet   foot
+   14.2  root     NetworkManager
+   11.3  root     systemd
+   10.7  root     greetd
+    9.2  tablet   wireplumber
+    8.0  tablet   systemd
+    7.9  tablet   xdg-desktop-por
+    6.6  root     systemd-journal
+    6.5  root     systemd-udevd
+    6.4  root     upowerd
+    6.3  root     udisksd
+    6.2  polkitd  polkitd
+    5.8  root     wpa_supplicant
+    5.5  tablet   pipewire
+    5.2  tablet   monitor-sensor
+    4.8  root     iio-sensor-prox
+    4.6  root     systemd-logind
+    4.3  tablet   xdg-document-po
+    4.3  tablet   at-spi-bus-laun
+    4.2  root     systemd-userwor
+    4.1  tablet   xdg-permission-
+    4.1  tablet   at-spi2-registr
+total RSS of all processes: 338.2 MB
+
+## tablet's processes by PSS (MB), from smaps_rollup
+   37.2  labwc
+    8.8  foot
+    7.1  wvkbd-mobintl-v
+    3.7  wireplumber
+    2.0  pipewire
+    1.9  xdg-desktop-por
+    1.7  pw-dump
+    1.3  bash
+    1.1  monitor-sensor
+    0.7  xdg-document-po
+    0.5  at-spi2-registr
+    0.4  bash
+    0.4  arch-ipad-login
+    0.4  bash
+    0.3  dbus-broker
+    0.3  dbus-broker-lau
+    0.2  at-spi-bus-laun
+    0.2  sort
+    0.2  arch-ipad-rotat
+    0.2  xdg-permission-
+total PSS (tablet): 69.4 MB
+
+## desktop pieces running
+labwc: 1
+foot: 1
+wvkbd-mobintl-v: 1
+omarchy-keyboar: 1
+udisksd: 1
+pipewire: 1
+wireplumber: 1
+
+## Wi-Fi
+wlan0:connected

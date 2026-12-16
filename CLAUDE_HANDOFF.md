@@ -477,3 +477,10 @@ scrittura NAND.
     con rete. La full misurata è quindi quella di Edge.
   - La copia è ora in sessione **full** ed Edge. iPad ancora acceso in
     Omarchy (sessione full) al momento della nota.
+- Claude, 2026-12-16: Luke: **restiamo su Edge**. Minimal rimisurata su Edge
+  nella stessa accensione: 242 MB disponibili a riposo (udisksd rimasto
+  dalla full, ~20 MB in zram). Copia di nuovo in sessione **minimal**.
+  Prova video e browser rimandata da Luke ("più tardi"). Al momento della
+  nota l'iPad è acceso in Omarchy (minimal) e `orchard launch` serve la copia
+  nella scheda terminale "orchard launch minimal". Prossimo avvio della copia
+  userà il kernel Edge 20261216.1159.

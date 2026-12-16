@@ -145,11 +145,19 @@ udiskie) regge, ma non è tra due 0.6.2 identiche.
 Il ritardo di `graphical.target` (2 min 44 s in `systemd-analyze`) viene da questo
 servizio, non il desktop.
 
+### Minimal su Edge (stessa accensione) / Minimal on edge
+
+Decisione di Luke: restare su Edge. Tornati alla minimal dopo la full
+(`minimal-edge-riposo.txt`, 5 min a riposo): **MemAvailable 242 MB**, PSI a
+zero, PSS di `tablet` 69 MB. I 6 MB in meno rispetto alla prima misura
+vengono da `udisksd` (servizio di sistema avviato da udiskie nella full, non
+si chiude da solo) e da ~20 MB rimasti in zram dalla full. Su Edge la minimal
+si comporta come sulla 0.6.2.
+
 ### Prossimi passi / Next steps
 
-- Decidere il canale: restare su Edge nella copia, oppure ripartire da una
-  nuova copia di run6 con `channel-stable.chosen` creato offline prima del
-  primo avvio (per misure tra versioni identiche).
+- Canale: **si resta su Edge** (Luke). Il kernel Edge 20261216.1159 è
+  installato ma partirà solo dal prossimo avvio della copia.
 - Browser e video nella minimal, in prove separate.
 - Pannello leggero solo se serve (Quickshell da solo vale ~80–90 MB).
 - Valutare se togliere udiskie anche dalla full: sul P107 il bus USB host
